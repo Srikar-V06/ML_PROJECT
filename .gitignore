@@ -2,6 +2,7 @@ data/
 *.joblib
 *.pkl
 *.csv
+!artifacts/metrics/model_comparison.csv
 *.csv.gz
 *.parquet
 .venv/

@@ -1,0 +1,1253 @@
+{
+  "source": "data\\raw\\data\\processed\\p1p2_300k\\sample_with_member_id.csv",
+  "sha256": "cbc4e1c0a0ec073c081eed347b1104f2d4e52737c4fa6855f76e1c19f8ee071f",
+  "input_rows": 300000,
+  "duplicates_removed": 0,
+  "feature_names": [
+    "loan_amnt",
+    "term",
+    "int_rate",
+    "installment",
+    "emp_length",
+    "annual_inc",
+    "dti",
+    "delinq_2yrs",
+    "fico_range_low",
+    "inq_last_6mths",
+    "mths_since_last_delinq",
+    "mths_since_last_record",
+    "open_acc",
+    "pub_rec",
+    "revol_bal",
+    "revol_util",
+    "total_acc",
+    "collections_12_mths_ex_med",
+    "mths_since_last_major_derog",
+    "acc_now_delinq",
+    "tot_coll_amt",
+    "tot_cur_bal",
+    "total_rev_hi_lim",
+    "acc_open_past_24mths",
+    "avg_cur_bal",
+    "bc_open_to_buy",
+    "bc_util",
+    "chargeoff_within_12_mths",
+    "delinq_amnt",
+    "mo_sin_old_il_acct",
+    "mo_sin_old_rev_tl_op",
+    "mo_sin_rcnt_rev_tl_op",
+    "mo_sin_rcnt_tl",
+    "mort_acc",
+    "mths_since_recent_bc",
+    "mths_since_recent_bc_dlq",
+    "mths_since_recent_inq",
+    "mths_since_recent_revol_delinq",
+    "num_accts_ever_120_pd",
+    "num_actv_bc_tl",
+    "num_actv_rev_tl",
+    "num_bc_sats",
+    "num_bc_tl",
+    "num_il_tl",
+    "num_op_rev_tl",
+    "num_rev_accts",
+    "num_rev_tl_bal_gt_0",
+    "num_sats",
+    "num_tl_120dpd_2m",
+    "num_tl_30dpd",
+    "num_tl_90g_dpd_24m",
+    "num_tl_op_past_12m",
+    "pct_tl_nvr_dlq",
+    "percent_bc_gt_75",
+    "pub_rec_bankruptcies",
+    "tax_liens",
+    "tot_hi_cred_lim",
+    "total_bal_ex_mort",
+    "total_bc_limit",
+    "total_il_high_credit_limit",
+    "sub_grade_frequency",
+    "emp_title_frequency",
+    "addr_state_frequency",
+    "earliest_cr_line_frequency",
+    "emp_title_is_missing",
+    "emp_length_is_missing",
+    "mths_since_last_delinq_is_missing",
+    "mths_since_last_record_is_missing",
+    "revol_util_is_missing",
+    "collections_12_mths_ex_med_is_missing",
+    "mths_since_last_major_derog_is_missing",
+    "annual_inc_joint_is_missing",
+    "dti_joint_is_missing",
+    "verification_status_joint_is_missing",
+    "tot_coll_amt_is_missing",
+    "tot_cur_bal_is_missing",
+    "open_acc_6m_is_missing",
+    "open_act_il_is_missing",
+    "open_il_12m_is_missing",
+    "open_il_24m_is_missing",
+    "mths_since_rcnt_il_is_missing",
+    "total_bal_il_is_missing",
+    "il_util_is_missing",
+    "open_rv_12m_is_missing",
+    "open_rv_24m_is_missing",
+    "max_bal_bc_is_missing",
+    "all_util_is_missing",
+    "total_rev_hi_lim_is_missing",
+    "inq_fi_is_missing",
+    "total_cu_tl_is_missing",
+    "inq_last_12m_is_missing",
+    "acc_open_past_24mths_is_missing",
+    "avg_cur_bal_is_missing",
+    "bc_open_to_buy_is_missing",
+    "bc_util_is_missing",
+    "chargeoff_within_12_mths_is_missing",
+    "mo_sin_old_il_acct_is_missing",
+    "mo_sin_old_rev_tl_op_is_missing",
+    "mo_sin_rcnt_rev_tl_op_is_missing",
+    "mo_sin_rcnt_tl_is_missing",
+    "mort_acc_is_missing",
+    "mths_since_recent_bc_is_missing",
+    "mths_since_recent_bc_dlq_is_missing",
+    "mths_since_recent_inq_is_missing",
+    "mths_since_recent_revol_delinq_is_missing",
+    "num_accts_ever_120_pd_is_missing",
+    "num_actv_bc_tl_is_missing",
+    "num_actv_rev_tl_is_missing",
+    "num_bc_sats_is_missing",
+    "num_bc_tl_is_missing",
+    "num_il_tl_is_missing",
+    "num_op_rev_tl_is_missing",
+    "num_rev_accts_is_missing",
+    "num_rev_tl_bal_gt_0_is_missing",
+    "num_sats_is_missing",
+    "num_tl_120dpd_2m_is_missing",
+    "num_tl_30dpd_is_missing",
+    "num_tl_90g_dpd_24m_is_missing",
+    "num_tl_op_past_12m_is_missing",
+    "pct_tl_nvr_dlq_is_missing",
+    "percent_bc_gt_75_is_missing",
+    "pub_rec_bankruptcies_is_missing",
+    "tax_liens_is_missing",
+    "tot_hi_cred_lim_is_missing",
+    "total_bal_ex_mort_is_missing",
+    "total_bc_limit_is_missing",
+    "total_il_high_credit_limit_is_missing",
+    "revol_bal_joint_is_missing",
+    "sec_app_fico_range_low_is_missing",
+    "sec_app_earliest_cr_line_is_missing",
+    "sec_app_inq_last_6mths_is_missing",
+    "sec_app_mort_acc_is_missing",
+    "sec_app_open_acc_is_missing",
+    "sec_app_revol_util_is_missing",
+    "sec_app_open_act_il_is_missing",
+    "sec_app_num_rev_accts_is_missing",
+    "sec_app_chargeoff_within_12_mths_is_missing",
+    "sec_app_collections_12_mths_ex_med_is_missing",
+    "sec_app_mths_since_last_major_derog_is_missing",
+    "grade_A",
+    "grade_B",
+    "grade_C",
+    "grade_D",
+    "grade_E",
+    "grade_F",
+    "grade_G",
+    "grade_Missing",
+    "home_ownership_MORTGAGE",
+    "home_ownership_Missing",
+    "home_ownership_NONE",
+    "home_ownership_OTHER",
+    "home_ownership_OWN",
+    "home_ownership_RENT",
+    "verification_status_Missing",
+    "verification_status_Not Verified",
+    "verification_status_Source Verified",
+    "verification_status_Verified",
+    "purpose_Missing",
+    "purpose_car",
+    "purpose_credit_card",
+    "purpose_debt_consolidation",
+    "purpose_educational",
+    "purpose_home_improvement",
+    "purpose_house",
+    "purpose_major_purchase",
+    "purpose_medical",
+    "purpose_moving",
+    "purpose_other",
+    "purpose_renewable_energy",
+    "purpose_small_business",
+    "purpose_vacation",
+    "purpose_wedding",
+    "initial_list_status_Missing",
+    "initial_list_status_f",
+    "initial_list_status_w",
+    "application_type_Individual",
+    "application_type_Missing"
+  ],
+  "splits": {
+    "train": {
+      "rows": 210000,
+      "positives": 37145,
+      "start": "2007-06-01",
+      "end": "2015-05-01"
+    },
+    "val": {
+      "rows": 45000,
+      "positives": 9089,
+      "start": "2015-05-01",
+      "end": "2015-09-01"
+    },
+    "test": {
+      "rows": 45000,
+      "positives": 8959,
+      "start": "2015-09-01",
+      "end": "2015-12-01"
+    }
+  },
+  "class_counts": {
+    "0": 172855,
+    "1": 37145
+  },
+  "class_weights": {
+    "0": 0.607445546845622,
+    "1": 2.826759994615695
+  },
+  "scale_pos_weight": 4.65351998923139,
+  "missingness": {
+    "emp_title": {
+      "missing_count": 12386,
+      "present_count": 197614,
+      "default_rate_missing": 0.2259002099144195,
+      "default_rate_present": 0.17380853583248151
+    },
+    "emp_length": {
+      "missing_count": 10042,
+      "present_count": 199958,
+      "default_rate_missing": 0.23381796454889464,
+      "default_rate_present": 0.17402154452435012
+    },
+    "mths_since_last_delinq": {
+      "missing_count": 110894,
+      "present_count": 99106,
+      "default_rate_missing": 0.17275957220408678,
+      "default_rate_present": 0.1814925433374367
+    },
+    "mths_since_last_record": {
+      "missing_count": 179688,
+      "present_count": 30312,
+      "default_rate_missing": 0.1731835180980366,
+      "default_rate_present": 0.1987991554499868
+    },
+    "revol_util": {
+      "missing_count": 125,
+      "present_count": 209875,
+      "default_rate_missing": 0.208,
+      "default_rate_present": 0.1768624181060155
+    },
+    "collections_12_mths_ex_med": {
+      "missing_count": 23,
+      "present_count": 209977,
+      "default_rate_missing": 0.17391304347826086,
+      "default_rate_present": 0.17688127747324706
+    },
+    "mths_since_last_major_derog": {
+      "missing_count": 161796,
+      "present_count": 48204,
+      "default_rate_missing": 0.1718583895769982,
+      "default_rate_present": 0.19373910878765246
+    },
+    "annual_inc_joint": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "dti_joint": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "verification_status_joint": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "tot_coll_amt": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "tot_cur_bal": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "open_acc_6m": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "open_act_il": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "open_il_12m": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "open_il_24m": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "mths_since_rcnt_il": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "total_bal_il": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "il_util": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "open_rv_12m": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "open_rv_24m": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "max_bal_bc": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "all_util": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "total_rev_hi_lim": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "inq_fi": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "total_cu_tl": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "inq_last_12m": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "acc_open_past_24mths": {
+      "missing_count": 17181,
+      "present_count": 192819,
+      "default_rate_missing": 0.14521855538094405,
+      "default_rate_present": 0.17970220776998116
+    },
+    "avg_cur_bal": {
+      "missing_count": 24563,
+      "present_count": 185437,
+      "default_rate_missing": 0.15287220616374222,
+      "default_rate_present": 0.18006115284436225
+    },
+    "bc_open_to_buy": {
+      "missing_count": 19064,
+      "present_count": 190936,
+      "default_rate_missing": 0.15096516995383968,
+      "default_rate_present": 0.17946851300959485
+    },
+    "bc_util": {
+      "missing_count": 19201,
+      "present_count": 190799,
+      "default_rate_missing": 0.15098171970209884,
+      "default_rate_present": 0.17948731387481068
+    },
+    "chargeoff_within_12_mths": {
+      "missing_count": 23,
+      "present_count": 209977,
+      "default_rate_missing": 0.17391304347826086,
+      "default_rate_present": 0.17688127747324706
+    },
+    "mo_sin_old_il_acct": {
+      "missing_count": 30675,
+      "present_count": 179325,
+      "default_rate_missing": 0.1588916055419723,
+      "default_rate_present": 0.1799581764951903
+    },
+    "mo_sin_old_rev_tl_op": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "mo_sin_rcnt_rev_tl_op": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "mo_sin_rcnt_tl": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "mort_acc": {
+      "missing_count": 17181,
+      "present_count": 192819,
+      "default_rate_missing": 0.14521855538094405,
+      "default_rate_present": 0.17970220776998116
+    },
+    "mths_since_recent_bc": {
+      "missing_count": 18911,
+      "present_count": 191089,
+      "default_rate_missing": 0.1500713870234255,
+      "default_rate_present": 0.17953414377593688
+    },
+    "mths_since_recent_bc_dlq": {
+      "missing_count": 163300,
+      "present_count": 46700,
+      "default_rate_missing": 0.17448867115737907,
+      "default_rate_present": 0.18524625267665953
+    },
+    "mths_since_recent_inq": {
+      "missing_count": 36538,
+      "present_count": 173462,
+      "default_rate_missing": 0.13689857135037495,
+      "default_rate_present": 0.18530283289711869
+    },
+    "mths_since_recent_revol_delinq": {
+      "missing_count": 144318,
+      "present_count": 65682,
+      "default_rate_missing": 0.17481533835003257,
+      "default_rate_present": 0.1814195670046588
+    },
+    "num_accts_ever_120_pd": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_actv_bc_tl": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_actv_rev_tl": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_bc_sats": {
+      "missing_count": 20252,
+      "present_count": 189748,
+      "default_rate_missing": 0.1474916057673316,
+      "default_rate_present": 0.1800177076965238
+    },
+    "num_bc_tl": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_il_tl": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_op_rev_tl": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_rev_accts": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_rev_tl_bal_gt_0": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_sats": {
+      "missing_count": 20252,
+      "present_count": 189748,
+      "default_rate_missing": 0.1474916057673316,
+      "default_rate_present": 0.1800177076965238
+    },
+    "num_tl_120dpd_2m": {
+      "missing_count": 28890,
+      "present_count": 181110,
+      "default_rate_missing": 0.16095534787123572,
+      "default_rate_present": 0.17942134614322788
+    },
+    "num_tl_30dpd": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_tl_90g_dpd_24m": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "num_tl_op_past_12m": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "pct_tl_nvr_dlq": {
+      "missing_count": 24616,
+      "present_count": 185384,
+      "default_rate_missing": 0.15286805329866754,
+      "default_rate_present": 0.18006947740905363
+    },
+    "percent_bc_gt_75": {
+      "missing_count": 19120,
+      "present_count": 190880,
+      "default_rate_missing": 0.15099372384937237,
+      "default_rate_present": 0.17947401508801342
+    },
+    "pub_rec_bankruptcies": {
+      "missing_count": 247,
+      "present_count": 209753,
+      "default_rate_missing": 0.1700404858299595,
+      "default_rate_present": 0.17688900754697193
+    },
+    "tax_liens": {
+      "missing_count": 15,
+      "present_count": 209985,
+      "default_rate_missing": 0.06666666666666667,
+      "default_rate_present": 0.17688882539228992
+    },
+    "tot_hi_cred_lim": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "total_bal_ex_mort": {
+      "missing_count": 17181,
+      "present_count": 192819,
+      "default_rate_missing": 0.14521855538094405,
+      "default_rate_present": 0.17970220776998116
+    },
+    "total_bc_limit": {
+      "missing_count": 17181,
+      "present_count": 192819,
+      "default_rate_missing": 0.14521855538094405,
+      "default_rate_present": 0.17970220776998116
+    },
+    "total_il_high_credit_limit": {
+      "missing_count": 24558,
+      "present_count": 185442,
+      "default_rate_missing": 0.1528626109618047,
+      "default_rate_present": 0.18006169044768713
+    },
+    "revol_bal_joint": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_fico_range_low": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_earliest_cr_line": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_inq_last_6mths": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_mort_acc": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_open_acc": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_revol_util": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_open_act_il": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_num_rev_accts": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_chargeoff_within_12_mths": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_collections_12_mths_ex_med": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    },
+    "sec_app_mths_since_last_major_derog": {
+      "missing_count": 210000,
+      "present_count": 0,
+      "default_rate_missing": 0.1768809523809524,
+      "default_rate_present": null
+    }
+  },
+  "numeric": {
+    "loan_amnt": {
+      "lower": 1800.0,
+      "upper": 35000.0,
+      "median": 12000.0,
+      "capped": 2078,
+      "method": "identity",
+      "skew_before": 0.7409570460937485,
+      "skew_after": 0.7455592543505193
+    },
+    "term": {
+      "lower": 36.0,
+      "upper": 60.0,
+      "median": 36.0,
+      "capped": 0,
+      "method": "log1p",
+      "skew_before": 1.113930080002701,
+      "skew_after": 1.1139300800026954
+    },
+    "int_rate": {
+      "lower": 6.03,
+      "upper": 24.89,
+      "median": 13.33,
+      "capped": 3297,
+      "method": "identity",
+      "skew_before": 0.38650590369491894,
+      "skew_after": 0.36472540876630327
+    },
+    "installment": {
+      "lower": 58.7,
+      "upper": 1190.79,
+      "median": 379.19,
+      "capped": 4195,
+      "method": "identity",
+      "skew_before": 0.960541615130604,
+      "skew_after": 0.9229645910815124
+    },
+    "emp_length": {
+      "lower": 0.0,
+      "upper": 10.0,
+      "median": 6.0,
+      "capped": 0,
+      "method": "identity",
+      "skew_before": -0.24210957021185758,
+      "skew_after": -0.24210957021185758
+    },
+    "annual_inc": {
+      "lower": 18499.780000000006,
+      "upper": 244787.150000002,
+      "median": 63000.0,
+      "capped": 4200,
+      "method": "log1p",
+      "skew_before": 28.086534277620785,
+      "skew_after": 0.11084464737104585
+    },
+    "dti": {
+      "lower": 1.85,
+      "upper": 36.13,
+      "median": 17.15,
+      "capped": 4191,
+      "method": "identity",
+      "skew_before": 0.21934590741928287,
+      "skew_after": 0.19905460421803212
+    },
+    "delinq_2yrs": {
+      "lower": 0.0,
+      "upper": 4.0,
+      "median": 0.0,
+      "capped": 1288,
+      "method": "log1p",
+      "skew_before": 6.180266493950121,
+      "skew_after": 2.1868702603081664
+    },
+    "fico_range_low": {
+      "lower": 660.0,
+      "upper": 795.0,
+      "median": 690.0,
+      "capped": 1859,
+      "method": "log1p",
+      "skew_before": 1.2738364945094747,
+      "skew_after": 1.0617876148383574
+    },
+    "inq_last_6mths": {
+      "lower": 0.0,
+      "upper": 4.0,
+      "median": 0.0,
+      "capped": 1353,
+      "method": "log1p",
+      "skew_before": 1.5909962137352482,
+      "skew_after": 0.6522499884437367
+    },
+    "mths_since_last_delinq": {
+      "lower": 1.0,
+      "upper": 80.0,
+      "median": 31.0,
+      "capped": 1271,
+      "method": "identity",
+      "skew_before": 0.9877213483940914,
+      "skew_after": 0.9454751427522281
+    },
+    "mths_since_last_record": {
+      "lower": 4.0,
+      "upper": 118.0,
+      "median": 73.0,
+      "capped": 509,
+      "method": "identity",
+      "skew_before": -0.7359782669253994,
+      "skew_after": -0.6911994620827084
+    },
+    "open_acc": {
+      "lower": 3.0,
+      "upper": 27.0,
+      "median": 10.0,
+      "capped": 2695,
+      "method": "log1p",
+      "skew_before": 1.2011068550722668,
+      "skew_after": -0.15255169572476654
+    },
+    "pub_rec": {
+      "lower": 0.0,
+      "upper": 2.0,
+      "median": 0.0,
+      "capped": 1441,
+      "method": "log1p",
+      "skew_before": 9.41230595870723,
+      "skew_after": 2.251409427159472
+    },
+    "revol_bal": {
+      "lower": 278.0,
+      "upper": 84159.24000000022,
+      "median": 11673.0,
+      "capped": 4196,
+      "method": "log1p",
+      "skew_before": 11.207689878622833,
+      "skew_after": -0.8734640815486089
+    },
+    "revol_util": {
+      "lower": 2.0,
+      "upper": 98.2,
+      "median": 56.9,
+      "capped": 4065,
+      "method": "identity",
+      "skew_before": -0.22467035813137531,
+      "skew_after": -0.22907926926307623
+    },
+    "total_acc": {
+      "lower": 6.0,
+      "upper": 60.0,
+      "median": 24.0,
+      "capped": 3865,
+      "method": "identity",
+      "skew_before": 0.8553543004410236,
+      "skew_after": 0.7053831830595655
+    },
+    "collections_12_mths_ex_med": {
+      "lower": 0.0,
+      "upper": 1.0,
+      "median": 0.0,
+      "capped": 134,
+      "method": "log1p",
+      "skew_before": 37.73317368571352,
+      "skew_after": 9.670530457274578
+    },
+    "mths_since_last_major_derog": {
+      "lower": 4.0,
+      "upper": 81.0,
+      "median": 43.0,
+      "capped": 839,
+      "method": "identity",
+      "skew_before": 0.14013759632486178,
+      "skew_after": -0.05121900583971251
+    },
+    "acc_now_delinq": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "median": 0.0,
+      "capped": 840,
+      "method": "identity",
+      "skew_before": 19.316870265062562,
+      "skew_after": 0.0
+    },
+    "tot_coll_amt": {
+      "lower": 0.0,
+      "upper": 4021.359999999986,
+      "median": 0.0,
+      "capped": 1855,
+      "method": "log1p",
+      "skew_before": 103.2703119835711,
+      "skew_after": 2.603719345627406
+    },
+    "tot_cur_bal": {
+      "lower": 3575.0,
+      "upper": 648109.4499999998,
+      "median": 78449.5,
+      "capped": 3709,
+      "method": "log1p",
+      "skew_before": 3.031553615782612,
+      "skew_after": -0.35141221184985905
+    },
+    "total_rev_hi_lim": {
+      "lower": 3000.0,
+      "upper": 141800.0,
+      "median": 22900.0,
+      "capped": 3609,
+      "method": "log1p",
+      "skew_before": 7.070345961451882,
+      "skew_after": -0.14939012478169675
+    },
+    "acc_open_past_24mths": {
+      "lower": 0.0,
+      "upper": 13.0,
+      "median": 4.0,
+      "capped": 1729,
+      "method": "log1p",
+      "skew_before": 1.2781886537543286,
+      "skew_after": -0.6771285953423194
+    },
+    "avg_cur_bal": {
+      "lower": 528.3600000000001,
+      "upper": 71696.43999999968,
+      "median": 7335.0,
+      "capped": 3710,
+      "method": "log1p",
+      "skew_before": 4.064707126461936,
+      "skew_after": -0.1267383230118803
+    },
+    "bc_open_to_buy": {
+      "lower": 0.0,
+      "upper": 65543.84999999995,
+      "median": 3686.0,
+      "capped": 1910,
+      "method": "log1p",
+      "skew_before": 4.332457157418065,
+      "skew_after": -1.6153585295879378
+    },
+    "bc_util": {
+      "lower": 0.39800000000000185,
+      "upper": 101.1,
+      "median": 69.4,
+      "capped": 3755,
+      "method": "identity",
+      "skew_before": -0.6435912356013731,
+      "skew_after": -0.6568092539039863
+    },
+    "chargeoff_within_12_mths": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "median": 0.0,
+      "capped": 1427,
+      "method": "identity",
+      "skew_before": 15.598701848296248,
+      "skew_after": 0.0
+    },
+    "delinq_amnt": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "median": 0.0,
+      "capped": 599,
+      "method": "identity",
+      "skew_before": 84.68881214383268,
+      "skew_after": 0.0
+    },
+    "mo_sin_old_il_acct": {
+      "lower": 11.0,
+      "upper": 273.0,
+      "median": 129.0,
+      "capped": 3425,
+      "method": "identity",
+      "skew_before": 0.3853908605770924,
+      "skew_after": 0.08629938530423262
+    },
+    "mo_sin_old_rev_tl_op": {
+      "lower": 36.0,
+      "upper": 467.0,
+      "median": 165.0,
+      "capped": 3593,
+      "method": "log1p",
+      "skew_before": 1.200950291226411,
+      "skew_after": -0.44805386922183543
+    },
+    "mo_sin_rcnt_rev_tl_op": {
+      "lower": 0.0,
+      "upper": 81.0,
+      "median": 8.0,
+      "capped": 1764,
+      "method": "log1p",
+      "skew_before": 3.4019784380320797,
+      "skew_after": 0.11106162713912865
+    },
+    "mo_sin_rcnt_tl": {
+      "lower": 0.0,
+      "upper": 47.0,
+      "median": 6.0,
+      "capped": 1776,
+      "method": "log1p",
+      "skew_before": 4.132949841727271,
+      "skew_after": 0.06556508573855002
+    },
+    "mort_acc": {
+      "lower": 0.0,
+      "upper": 9.0,
+      "median": 1.0,
+      "capped": 1067,
+      "method": "log1p",
+      "skew_before": 1.7426473877967146,
+      "skew_after": 0.33351574902177045
+    },
+    "mths_since_recent_bc": {
+      "lower": 1.0,
+      "upper": 138.11999999999534,
+      "median": 14.0,
+      "capped": 3150,
+      "method": "log1p",
+      "skew_before": 3.334775385641173,
+      "skew_after": 0.05156022148186231
+    },
+    "mths_since_recent_bc_dlq": {
+      "lower": 2.0,
+      "upper": 81.0,
+      "median": 39.0,
+      "capped": 738,
+      "method": "identity",
+      "skew_before": 0.6065979640529273,
+      "skew_after": 0.4983480322696688
+    },
+    "mths_since_recent_inq": {
+      "lower": 0.0,
+      "upper": 23.0,
+      "median": 5.0,
+      "capped": 760,
+      "method": "log1p",
+      "skew_before": 1.1621275327796552,
+      "skew_after": -0.48306840871245627
+    },
+    "mths_since_recent_revol_delinq": {
+      "lower": 2.0,
+      "upper": 81.0,
+      "median": 33.0,
+      "capped": 993,
+      "method": "log1p",
+      "skew_before": 1.176909675536756,
+      "skew_after": -2.1849082160860744
+    },
+    "num_accts_ever_120_pd": {
+      "lower": 0.0,
+      "upper": 6.0,
+      "median": 0.0,
+      "capped": 1405,
+      "method": "log1p",
+      "skew_before": 5.3206556875762905,
+      "skew_after": 2.2316146020167804
+    },
+    "num_actv_bc_tl": {
+      "lower": 0.0,
+      "upper": 11.0,
+      "median": 3.0,
+      "capped": 1147,
+      "method": "log1p",
+      "skew_before": 1.4300286578351702,
+      "skew_after": -0.3893748542921398
+    },
+    "num_actv_rev_tl": {
+      "lower": 1.0,
+      "upper": 16.0,
+      "median": 5.0,
+      "capped": 1971,
+      "method": "log1p",
+      "skew_before": 1.5291602472123704,
+      "skew_after": -0.16962420088833957
+    },
+    "num_bc_sats": {
+      "lower": 1.0,
+      "upper": 13.0,
+      "median": 4.0,
+      "capped": 3596,
+      "method": "log1p",
+      "skew_before": 1.5698761261423437,
+      "skew_after": -0.1252506391725889
+    },
+    "num_bc_tl": {
+      "lower": 1.0,
+      "upper": 24.0,
+      "median": 8.0,
+      "capped": 1937,
+      "method": "log1p",
+      "skew_before": 1.3528714342439812,
+      "skew_after": -0.3957323842117079
+    },
+    "num_il_tl": {
+      "lower": 0.0,
+      "upper": 34.0,
+      "median": 6.0,
+      "capped": 1724,
+      "method": "log1p",
+      "skew_before": 2.1773895838170945,
+      "skew_after": -0.3898114841009402
+    },
+    "num_op_rev_tl": {
+      "lower": 2.0,
+      "upper": 22.0,
+      "median": 7.0,
+      "capped": 2486,
+      "method": "log1p",
+      "skew_before": 1.498408139385599,
+      "skew_after": -0.0805418168535945
+    },
+    "num_rev_accts": {
+      "lower": 3.0,
+      "upper": 40.0,
+      "median": 14.0,
+      "capped": 2423,
+      "method": "log1p",
+      "skew_before": 1.3177229836134043,
+      "skew_after": -0.29716400507811247
+    },
+    "num_rev_tl_bal_gt_0": {
+      "lower": 1.0,
+      "upper": 16.0,
+      "median": 5.0,
+      "capped": 1872,
+      "method": "log1p",
+      "skew_before": 1.4946424475391367,
+      "skew_after": -0.1733786175096099
+    },
+    "num_sats": {
+      "lower": 3.0,
+      "upper": 27.0,
+      "median": 11.0,
+      "capped": 2385,
+      "method": "log1p",
+      "skew_before": 1.3026489438223507,
+      "skew_after": -0.17689227577557562
+    },
+    "num_tl_120dpd_2m": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "median": 0.0,
+      "capped": 132,
+      "method": "identity",
+      "skew_before": 45.45159505992795,
+      "skew_after": 0.0
+    },
+    "num_tl_30dpd": {
+      "lower": 0.0,
+      "upper": 0.0,
+      "median": 0.0,
+      "capped": 549,
+      "method": "identity",
+      "skew_before": 23.481978860815115,
+      "skew_after": 0.0
+    },
+    "num_tl_90g_dpd_24m": {
+      "lower": 0.0,
+      "upper": 2.0,
+      "median": 0.0,
+      "capped": 947,
+      "method": "log1p",
+      "skew_before": 16.43075554051151,
+      "skew_after": 4.551751323547808
+    },
+    "num_tl_op_past_12m": {
+      "lower": 0.0,
+      "upper": 7.0,
+      "median": 2.0,
+      "capped": 1504,
+      "method": "log1p",
+      "skew_before": 1.4706694468945358,
+      "skew_after": -0.41041231985810805
+    },
+    "pct_tl_nvr_dlq": {
+      "lower": 64.0,
+      "upper": 100.0,
+      "median": 100.0,
+      "capped": 1812,
+      "method": "log1p",
+      "skew_before": -2.340250685381429,
+      "skew_after": -2.2774878509025536
+    },
+    "percent_bc_gt_75": {
+      "lower": 0.0,
+      "upper": 100.0,
+      "median": 50.0,
+      "capped": 0,
+      "method": "identity",
+      "skew_before": -0.008190703730029787,
+      "skew_after": -0.008190703730029787
+    },
+    "pub_rec_bankruptcies": {
+      "lower": 0.0,
+      "upper": 1.0,
+      "median": 0.0,
+      "capped": 1104,
+      "method": "log1p",
+      "skew_before": 3.6336971737938173,
+      "skew_after": 2.5458422572584887
+    },
+    "tax_liens": {
+      "lower": 0.0,
+      "upper": 1.0,
+      "median": 0.0,
+      "capped": 1648,
+      "method": "log1p",
+      "skew_before": 26.79954844918345,
+      "skew_after": 6.049531237017034
+    },
+    "tot_hi_cred_lim": {
+      "lower": 8321.69,
+      "upper": 731297.5499999998,
+      "median": 107373.0,
+      "capped": 3710,
+      "method": "log1p",
+      "skew_before": 2.9767551473325806,
+      "skew_after": -0.2731485458850473
+    },
+    "total_bal_ex_mort": {
+      "lower": 2891.0,
+      "upper": 219272.24000000022,
+      "median": 35526.0,
+      "capped": 3857,
+      "method": "log1p",
+      "skew_before": 4.095386298366484,
+      "skew_after": -0.44456283923153816
+    },
+    "total_bc_limit": {
+      "lower": 0.0,
+      "upper": 95600.0,
+      "median": 14200.0,
+      "capped": 1923,
+      "method": "log1p",
+      "skew_before": 2.7997043076853285,
+      "skew_after": -3.6740668939376753
+    },
+    "total_il_high_credit_limit": {
+      "lower": 0.0,
+      "upper": 190342.48999999996,
+      "median": 28954.5,
+      "capped": 1855,
+      "method": "log1p",
+      "skew_before": 3.237610458080302,
+      "skew_after": -2.09200648474832
+    }
+  },
+  "all_missing_in_train": [
+    "annual_inc_joint",
+    "dti_joint",
+    "verification_status_joint",
+    "open_acc_6m",
+    "open_act_il",
+    "open_il_12m",
+    "open_il_24m",
+    "mths_since_rcnt_il",
+    "total_bal_il",
+    "il_util",
+    "open_rv_12m",
+    "open_rv_24m",
+    "max_bal_bc",
+    "all_util",
+    "inq_fi",
+    "total_cu_tl",
+    "inq_last_12m",
+    "revol_bal_joint",
+    "sec_app_fico_range_low",
+    "sec_app_earliest_cr_line",
+    "sec_app_inq_last_6mths",
+    "sec_app_mort_acc",
+    "sec_app_open_acc",
+    "sec_app_revol_util",
+    "sec_app_open_act_il",
+    "sec_app_num_rev_accts",
+    "sec_app_chargeoff_within_12_mths",
+    "sec_app_collections_12_mths_ex_med",
+    "sec_app_mths_since_last_major_derog"
+  ],
+  "one_hot": [
+    "grade",
+    "home_ownership",
+    "verification_status",
+    "purpose",
+    "initial_list_status",
+    "application_type"
+  ],
+  "frequency_encoded": [
+    "sub_grade",
+    "emp_title",
+    "addr_state",
+    "earliest_cr_line"
+  ]
+}
