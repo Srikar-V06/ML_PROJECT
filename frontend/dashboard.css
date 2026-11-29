@@ -1,0 +1,63 @@
+/* A single navigation band keeps the three workspaces together at every width. */
+.st-key-workspace [role="radiogroup"] {
+    background: #19384a;
+    padding: .45rem;
+    gap: .3rem;
+    border-radius: .9rem;
+}
+.st-key-workspace label {
+    margin: 0;
+    padding: .5rem .85rem;
+    border-radius: .6rem;
+    cursor: pointer;
+}
+.st-key-workspace label p { color: #eef7fa; font-weight: 600; }
+.st-key-workspace label:has(input:checked) { background: #bceada; }
+.st-key-workspace label:has(input:checked) p { color: #103c36; }
+.st-key-workspace label:focus-within { outline: 2px solid #e7ab50; }
+.st-key-workspace label:hover { box-shadow: inset 0 0 0 1px #98b9bd; }
+
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(125deg, #ede5cf 0%, #f7efdf 45%, #e3eee5 100%);
+}
+[data-testid="stHeader"] { background-color: #f2ead8; }
+[data-testid="stForm"] {
+    background: #e0eee5;
+    border: 1px solid #b7cfc3;
+    border-top: 4px solid #268679;
+    border-radius: 1rem;
+}
+[data-testid="stExpander"] details {
+    background-color: #f8f1df;
+    border-color: #d5c9ad;
+}
+[data-testid="stForm"] [data-testid="stExpander"] details {
+    background-color: #d5e7db;
+    border-color: #b1cdbf;
+}
+[data-testid="stMainBlockContainer"] h1 {
+    color: #19384a;
+    letter-spacing: -.035em;
+}
+[data-testid="stMetric"] {
+    border-left: 3px solid #6380ac;
+    background: #e9eff8;
+    padding: .75rem 1rem;
+    border-radius: .35rem;
+}
+.st-key-approved [data-testid="stMetric"] {
+    color: #14594e;
+    background: #e3f3eb;
+    border-color: #268679;
+}
+.st-key-declined [data-testid="stMetric"] {
+    color: #873b27;
+    background: #fbece4;
+    border-color: #bc5a39;
+}
+@media (max-width: 600px) {
+    .st-key-workspace label { padding: .35rem .5rem; }
+}
+@media print {
+    .st-key-workspace, [data-testid="stToolbar"] { display: none; }
+}

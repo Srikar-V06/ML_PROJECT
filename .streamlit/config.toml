@@ -4,9 +4,15 @@ address = "127.0.0.1"
 [browser]
 gatherUsageStats = false
 
+[client]
+toolbarMode = "viewer"
+
 [theme]
-primaryColor = "#176954"
-backgroundColor = "#FAFAF7"
-secondaryBackgroundColor = "#E9EFEB"
-textColor = "#172D27"
+base = "light"
+primaryColor = "#126D66"
+backgroundColor = "#F6EFDF"
+secondaryBackgroundColor = "#FFF8E9"
+dataframeHeaderBackgroundColor = "#D6E9E1"
+textColor = "#20364A"
+chartCategoricalColors = ["#14776D", "#5A61A8", "#B65434", "#366A9C"]
 font = "sans serif"

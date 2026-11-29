@@ -4,7 +4,7 @@ from pathlib import Path
 
 def graph_path(cfg, filename):
     artifacts = Path(cfg["paths"]["artifacts"])
-    if artifacts.resolve() == Path("artifacts/p1p2_300k").resolve():
+    if artifacts.resolve() == Path("scores/artifacts/p1p2_300k").resolve():
         directory = Path(__file__).parent / "graphs"
     else:
         directory = artifacts / "plots"

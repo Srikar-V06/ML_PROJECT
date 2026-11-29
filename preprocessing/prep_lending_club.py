@@ -10,10 +10,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import ks_2samp
 
-from src.audit.schema import classify
+from preprocessing.audit.schema import classify
 from preprocessing.figures import graph_path
-from src.utils.io import artifact, cli_config, digest, write_json
-from src.utils.logging import log
+from models.utils.io import artifact, cli_config, digest, write_json
+from models.utils.logging import log
 
 CONT = ["loan_amnt", "int_rate", "annual_inc", "dti", "fico_range_low"]
 CAT = ["grade", "term", "purpose", "home_ownership"]

@@ -1,8 +1,8 @@
 import pandas as pd
 from pathlib import Path
 
-from src.utils.io import artifact, cli_config, write_json
-from src.utils.logging import log
+from models.utils.io import artifact, cli_config, write_json
+from models.utils.logging import log
 
 # Multipliers put continuous values in the units used on the Lending Club tape.
 MAPPING = [
