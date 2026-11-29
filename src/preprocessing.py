@@ -54,7 +54,10 @@ def run():
             zip(("train", "val", "test"), bounds, bounds[1:])}
     features = frame.columns.drop(["id", "member_id", "issue_d", "target"])
     train = sets["train"]
+    raw_count = int((train[features].nunique() > 1).sum())
     transformer = LoanTransformer().fit(train[features])
+    if n < 100000 or raw_count < 50:
+        raise ValueError("Course cohort requires 100,000 rows and 50 varying raw origination features")
     audit = {}
     for c in transformer.missing_:
         mask = train[c].isna()
@@ -63,6 +66,8 @@ def run():
                     "default_rate_present": float(train.target[~mask].mean()) if (~mask).any() else None}
     counts = train.target.value_counts()
     metadata = dict(source=str(source.relative_to(ROOT)), sha256=digest, input_rows=original,
+                    modeling_rows=n, raw_schema_count=len(features), raw_feature_count=raw_count,
+                    processed_feature_count=len(transformer.names_), course_minima_met=True,
                     duplicates_removed=original-n, feature_names=transformer.names_, splits={},
                     class_counts={str(k):int(v) for k,v in counts.items()},
                     class_weights={str(k):len(train)/(2*int(v)) for k,v in counts.items()},
@@ -86,6 +91,9 @@ def run():
         "# Lending Club dataset constraints", "",
         "Use the supplied mature-loan origination cohort. Fully Paid is 0. Charged Off and Default are 1.",
         f"The input contains {original:,} loans. Exact duplicates removed: {original-n}.",
+        f"Course minima met with {n:,} modeling rows (minimum 100,000), "
+        f"{raw_count} varying raw origination features (minimum 50) and {len(transformer.names_)} processed columns.",
+        f"The input schema contains {len(features)} candidate predictors. The raw count excludes constant and entirely missing training columns.",
         "Loan and borrower IDs are unique after deduplication. Sort by issue month and loan ID,",
         "then split 70/15/15. A boundary month can span adjacent splits. IDs, issue date and target are excluded from predictors.",
         "This retrospective benchmark uses final labels. It does not simulate label availability at historical retraining dates.",

@@ -2,6 +2,8 @@
 
 Use the supplied mature-loan origination cohort. Fully Paid is 0. Charged Off and Default are 1.
 The input contains 300,000 loans. Exact duplicates removed: 0.
+Course minima met with 300,000 modeling rows (minimum 100,000), 69 varying raw origination features (minimum 50) and 177 processed columns.
+The input schema contains 99 candidate predictors. The raw count excludes constant and entirely missing training columns.
 Loan and borrower IDs are unique after deduplication. Sort by issue month and loan ID,
 then split 70/15/15. A boundary month can span adjacent splits. IDs, issue date and target are excluded from predictors.
 This retrospective benchmark uses final labels. It does not simulate label availability at historical retraining dates.

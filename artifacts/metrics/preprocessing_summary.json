@@ -2,6 +2,11 @@
   "source": "data\\raw\\data\\processed\\p1p2_300k\\sample_with_member_id.csv",
   "sha256": "cbc4e1c0a0ec073c081eed347b1104f2d4e52737c4fa6855f76e1c19f8ee071f",
   "input_rows": 300000,
+  "modeling_rows": 300000,
+  "raw_schema_count": 99,
+  "raw_feature_count": 69,
+  "processed_feature_count": 177,
+  "course_minima_met": true,
   "duplicates_removed": 0,
   "feature_names": [
     "loan_amnt",
