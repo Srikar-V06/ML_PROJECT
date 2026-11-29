@@ -1,4 +1,22 @@
 @import "tailwindcss";
+.delta {
+  border-radius: 4px;
+  background: #eef0f1;
+  padding: 3px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.delta.positive {
+  color: #095e47;
+  background: #e1f2e9;
+}
+.trial-detail {
+  white-space: normal;
+  background: #f8fbfa;
+}
+.trial-detail code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 :root {
   font:
     16px/1.45 "Inter",

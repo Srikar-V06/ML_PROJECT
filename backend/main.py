@@ -47,6 +47,11 @@ def models():
     return app.state.service.metrics
 
 
+@app.get("/api/tuning")
+def tuning():
+    return app.state.service.tuning
+
+
 @app.get("/api/analysis")
 def analysis():
     return app.state.service.analysis

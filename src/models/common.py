@@ -39,30 +39,29 @@ def complexity(key, model):
             "total_leaves": int(sum(t.tree_.n_leaves for t in trees))}
 
 
-def benchmark(key, build, weight_arg="sample_weight"):
+def benchmark(key, build, configs):
+    from search import fit_weights, probabilities, select
     meta = json.loads((DATA / "metadata.json").read_text())
     def split(name):
         return tuple(np.load(DATA / f"{prefix}_{name}.npy", mmap_mode="r") for prefix in ("X", "y"))
     X, y = split("train")
     Xv, yv = split("val")
-    Xt, yt = split("test")
-    model = build(meta)
-    weights = np.where(y == 1, meta["class_weights"]["1"], meta["class_weights"]["0"])
-    kwargs = {weight_arg: weights} if weight_arg else {}
-    with threadpool_limits(limits=4):
+    with threadpool_limits(limits=4), joblib.parallel_config(backend="threading"):
+        tuning = select(key, build, meta, configs, X, y, Xv, yv)
+        model = build(meta).set_params(**tuning["best_params"])
+        kwargs = fit_weights(key, y)
         start = perf_counter()
         model.fit(X, y, **kwargs)
         train_sec = perf_counter() - start
         def predict(rows):
-            # LightGBM stores generated column names, so use its native array predictor.
-            if key == "lightgbm":
-                return model.booster_.predict(rows, num_threads=4)
-            return model.predict_proba(rows)[:, 1]
+            return probabilities(model, rows)
         val_prob = predict(Xv)
         vp, vr, vt = precision_recall_curve(yv, val_prob)
         vf = 2 * vp[:-1] * vr[:-1] / np.maximum(vp[:-1] + vr[:-1], 1e-15)
         best = int(np.argmax(vf))
         threshold = float(vt[best])
+        train_prob = predict(X)
+        Xt, yt = split("test")
         prob = predict(Xt)
         for _ in range(5):
             predict(Xt[:1])
@@ -90,7 +89,14 @@ def benchmark(key, build, weight_arg="sample_weight"):
     fpr, tpr, rt = roc_curve(yt, prob)
     precision, recall, pt = precision_recall_curve(yt, prob)
     true, predicted = calibration_curve(yt, prob, n_bins=10)
-    result = dict(model_key=key, metrics=metrics, confusion_matrix=matrices,
+    diagnostics = {}
+    for split_name, labels, probs in (("train", y, train_prob), ("val", yv, val_prob), ("test", yt, prob)):
+        diagnostics[split_name+"_roc_auc"] = roc_auc_score(labels, probs)
+        diagnostics[split_name+"_pr_auc"] = average_precision_score(labels, probs)
+    for metric in ("roc_auc", "pr_auc"):
+        diagnostics["overfit_gap_"+metric] = diagnostics["train_"+metric]-diagnostics["test_"+metric]
+    result = dict(**tuning, **diagnostics, final_train_time_sec=train_sec,
+                  model_key=key, metrics=metrics, confusion_matrix=matrices,
                   validation=dict(f1=float(vf[best]), pr_auc=average_precision_score(yv, val_prob),
                                   rule="Maximum validation F1; lowest threshold on ties. PR-AUC is average precision and is threshold-independent."),
                   roc_curve=dict(fpr=fpr.tolist(), tpr=tpr.tolist(),

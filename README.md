@@ -9,10 +9,10 @@ The Parquet sample contains **300,000 loans** (course minimum 100,000). Of 99 ra
 | Split | Rows | Defaults | Use |
 |---|---:|---:|---|
 | Train | 210,000 | 37,145 | Fit preprocessing and estimators |
-| Validation | 45,000 | 9,089 | Select the F1 threshold per model |
+| Validation | 45,000 | 9,089 | Select configurations, boosting rounds and F1 thresholds |
 | Test | 45,000 | 8,959 | Evaluate ranking, calibration and classifications |
 
-The nine model keys are `logistic_regression`, `pca_logistic_regression`, `decision_tree`, `random_forest`, `adaboost`, `gradient_boosting`, `xgboost`, `lightgbm` and `catboost`. XGBoost led test ROC-AUC (0.740888), while CatBoost led average precision (0.424369). [Dataset constraints](docs/DATASET_CONSTRAINTS.md) · [Full analysis](docs/ANALYSIS_REPORT.md)
+The nine model keys are `logistic_regression`, `pca_logistic_regression`, `decision_tree`, `random_forest`, `adaboost`, `gradient_boosting`, `xgboost`, `lightgbm` and `catboost`. [Dataset constraints](docs/DATASET_CONSTRAINTS.md) · [Tuned leaderboard and generalization report](docs/ANALYSIS_REPORT.md)
 
 ## Reproduce the artifacts
 
@@ -35,7 +35,11 @@ To retrain one model after preprocessing, run `python src/models/train_<model>.p
 python src/models/train_lightgbm.py
 ```
 
-The sequential runner also refreshes the aggregate comparison. The analysis script runs the controlled 70,000/30,000 ablations and Top-K studies, the full-split PCA sweep, and the permutation experiments.
+Each training script selects its configuration by validation average precision, refits on all 210,000 training loans, and fixes the decision threshold before opening the test arrays. Random forest, AdaBoost and gradient boosting search on a seed-42 stratified 60,000-loan subset. The three external boosters use validation early stopping. Restart FastAPI after regenerating the artifacts so its in-memory models and reports match.
+
+The sequential runner writes the current leaderboard to `model_comparison.json` and the local `tuned_model_comparison.csv`. The pre-tuning snapshot and historical `model_comparison.csv` preserve the original benchmark. The Model Comparison tab and `GET /api/tuning` expose candidate validation scores, final-fit versus search time, and train/validation/test gaps. [Baseline snapshot](artifacts/metrics/baseline_model_comparison.json) · [Tuning summary](artifacts/metrics/tuning_summary.json)
+
+The analysis script refreshes the matched 70,000/30,000 ablations and Top-K studies, full-split PCA sweep, permutation experiments and tuning figures.
 
 ## Run the dashboard
 

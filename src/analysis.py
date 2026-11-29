@@ -127,18 +127,25 @@ def benchmark(models, pre):
             model.set_params(n_jobs=-1)
         if key == "xgboost":
             model.set_params(scale_pos_weight=float((y==0).sum()/y.sum()))
-        def fit(cols):
-            return evaluate(model, X[:, cols], y, Xv[:, cols], yv, Xt[:, cols], yt, key)
-        base[key] = fit(slice(None))
+        base[key] = evaluate(model, X, y, Xv, yv, Xt, yt, key)
         if key == "logistic_regression":
             importance = np.abs(model.coef_[0])*X.std(axis=0, dtype=np.float64)
             order = np.argsort(-importance, kind="stable")
+        def fit_variant(cols):
+            return evaluate(clone(model), X[:, cols], y, Xv[:, cols], yv, Xt[:, cols], yt, key)
+        domain_names = list(dict.fromkeys(domains))
+        sizes = (10, 20, 35, 50)
+        variants = [domains != group for group in domain_names] + [order[:k] for k in sizes]
+        # These two sklearn ensembles fit on one core. Independent variants may share
+        # read-only split arrays, but each needs its own unfitted estimator.
+        workers = 4 if key in ("adaboost", "gradient_boosting") else 1
+        results = joblib.Parallel(n_jobs=workers, prefer="threads")(
+            joblib.delayed(fit_variant)(cols) for cols in variants)
         drops[key] = {}
-        for group in dict.fromkeys(domains):
-            result = fit(domains != group)
+        for group, result in zip(domain_names, results):
             result["delta"] = {m: result[m]-base[key][m] for m in ("roc_auc", "pr_auc", "f1")}
             drops[key][group] = result
-        top[key] = {str(k): fit(order[:k]) for k in (10,20,35,50)}
+        top[key] = dict(zip(map(str,sizes), results[len(domain_names):]))
         top[key]["All"] = base[key]
         print(f"Completed matched baseline, five group drops and four Top-K refits: {key}", flush=True)
     return dict(seed=SEED, train_rows=len(y), train_defaults=int(y.sum()), test_rows=len(yt),
@@ -153,10 +160,11 @@ def pca_study(models, reports):
     Xv, yv, _ = split("val")
     full = PCA(svd_solver="covariance_eigh").fit(X)
     rows = []
-    for budget in (.5,.7,.8,.9,.95,.99,1.0):
+    selected = models["pca_logistic_regression"].named_steps["pca"].n_components
+    for budget in sorted({.5,.7,.8,.9,.95,.99,1.0,selected}):
         key = "logistic_regression" if budget == 1 else "pca_logistic_regression"
         model = models[key]
-        if budget in (.95, 1.0):
+        if budget in (selected, 1.0):
             r = reports[key]
             row = dict(r["metrics"]["tuned"], train_time_sec=r["train_time_sec"], single_inference_ms=r["single_inference_ms"])
         else:
@@ -170,6 +178,13 @@ def pca_study(models, reports):
         count = X.shape[1] if budget == 1 else int(model.named_steps["pca"].n_components_)
         rows.append(dict(budget=budget, components=count, **row))
     return dict(cumulative_variance=np.cumsum(full.explained_variance_ratio_,dtype=float).tolist(), budgets=rows)
+
+
+def permutation_scores(model, X, y, names):
+    imp = permutation_importance(model, X, y, scoring="average_precision",
+                                 random_state=SEED, n_repeats=5, n_jobs=1)
+    return {name:dict(mean=float(v),sd=float(s))
+            for name,v,s in zip(names,imp.importances_mean,imp.importances_std)}
 
 
 def importance_study(models, reports, names):
@@ -187,12 +202,13 @@ def importance_study(models, reports, names):
         native[key] = {name:float(v) for name,v in zip(names,scores)}
     ix = sample(yt, 10000)
     picked = {max(KEYS,key=lambda k:reports[k]["metrics"]["tuned"][metric]) for metric in ("roc_auc","pr_auc")}
+    if len(picked) == 1:
+        picked.add(max((k for k in KEYS if k not in picked),
+                       key=lambda k:reports[k]["metrics"]["tuned"]["pr_auc"]))
     permutation = {}
     for key in sorted(picked):
         print(f"Permutation importance: {key}", flush=True)
-        imp = permutation_importance(models[key],Xt[ix],yt[ix],scoring="average_precision",
-                                     random_state=SEED,n_repeats=5,n_jobs=1)
-        permutation[key] = {name:dict(mean=float(v),sd=float(s)) for name,v,s in zip(names,imp.importances_mean,imp.importances_std)}
+        permutation[key] = permutation_scores(models[key], Xt[ix], yt[ix], names)
     return dict(native=native, permutation=permutation, repeats=5, rows=len(ix), defaults=int(yt[ix].sum()), seed=SEED)
 
 

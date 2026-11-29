@@ -34,6 +34,7 @@ class Observatory:
         self.pre = joblib.load(MODELS / "preprocessor.joblib")
         self.models = {k:joblib.load(MODELS / f"{k}.joblib") for k in KEYS}
         self.audit = read(METRICS / "preprocessing_summary.json")
+        self.tuning = read(METRICS / "tuning_summary.json")
         visuals = read(ART / "analysis/prediction_visuals.json")
         efficiency = read(ART / "analysis/efficiency_analysis.json")
         self.metrics = {k:{**v, "efficiency":efficiency["models"][k]} for k,v in visuals["models"].items()}

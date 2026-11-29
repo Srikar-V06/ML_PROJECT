@@ -9,6 +9,8 @@ from models.common import KEYS, METRICS, ROOT
 
 def run():
     rows = []
+    baseline = {r["model_key"]: r for r in json.loads((METRICS / "baseline_model_comparison.json").read_text())}
+    tuning = {}
     for key in KEYS:
         script = ROOT / "src/models" / f"train_{key}.py"
         subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True)
@@ -20,8 +22,18 @@ def run():
                       "model_size_mb", "complexity_summary"):
             row[field] = report[field]
         rows.append(row)
+        entry = {k:report[k] for k in ("best_params","tuning_trials","tuning_time_sec","final_train_time_sec",
+                 "search_train_rows","validation_rows","train_roc_auc","val_roc_auc","test_roc_auc",
+                 "train_pr_auc","val_pr_auc","test_pr_auc","overfit_gap_roc_auc","overfit_gap_pr_auc")}
+        entry["trials_evaluated"] = len(entry["tuning_trials"])
+        for metric in ("roc_auc","pr_auc","f1","log_loss","brier_score"):
+            before = baseline[key]["tuned_"+metric]
+            after = row["tuned_"+metric]
+            entry.update({f"baseline_{metric}":before, f"tuned_{metric}":after, f"delta_{metric}":after-before})
+        tuning[key] = entry
+    (METRICS / "tuning_summary.json").write_text(json.dumps(tuning, indent=2)+"\n", encoding="utf-8")
     (METRICS / "model_comparison.json").write_text(json.dumps(rows, indent=2)+"\n", encoding="utf-8")
-    with (METRICS / "model_comparison.csv").open("w", newline="", encoding="utf-8") as stream:
+    with (METRICS / "tuned_model_comparison.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0])
         writer.writeheader()
         for row in rows:

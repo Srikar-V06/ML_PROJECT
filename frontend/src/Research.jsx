@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Tuning from "./Tuning";
 import {
   Panel,
   Select,
@@ -116,6 +117,7 @@ export function Comparison({ data, base }) {
           </table>
         </div>
       </Panel>
+      <Tuning />
       <Panel title="Discrimination curves">
         <Pills
           selected={active}

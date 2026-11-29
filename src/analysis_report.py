@@ -62,7 +62,7 @@ def report(reports,study,eff,fronts,root):
     def top3(d):
         return sorted(d,key=d.get,reverse=True)[:3]
     lines+=table(["Model","First","Second","Third"],[[LABEL[k],*top3(v)] for k,v in study["importance"]["native"].items()])
-    lines+=["The ROC-AUC and average-precision leaders also received five independent feature shuffles per column on the same seeded, "
+    lines+=["The ROC-AUC and average-precision leaders received five feature shuffles per column. If one model leads both metrics, the average-precision runner-up is included. Each model uses the same seeded, "
             "stratified 10,000 test loans. Values below give mean loss of average precision and standard deviation across repeats. "
             "Correlated inputs can substitute for one another, which can reduce the measured loss.", ""]
     for k,v in study["importance"]["permutation"].items():
@@ -106,11 +106,46 @@ def report(reports,study,eff,fronts,root):
                  [[LABEL[k],*[fn(v[m]) for m in ("train_time_sec","single_inference_ms","batch_inference_ms_per_1k","model_size_mb")]] for k,v in eff.items()])
     lines+=table(["Cost minimized","ROC-AUC frontier","PR-AUC frontier"],
                  [[c,", ".join(LABEL[k] for k in v["roc_auc"]),", ".join(LABEL[k] for k in v["pr_auc"])] for c,v in fronts.items()])
-    k="lightgbm"; v=eff[k]
-    lines += [f"**Production candidate: LightGBM.** Its average precision is {scores[k]['pr_auc']:.6f}, "
+    candidates=[key for key in scores if s["pr_auc"]-scores[key]["pr_auc"] <= .005]
+    k=min(candidates,key=lambda key:eff[key]["single_inference_ms"]); v=eff[k]
+    lines += [f"**Production candidate: {LABEL[k]}.** Among models within 0.005 average precision of the leader, "
+              f"it has the lowest measured single-row latency. Its average precision is {scores[k]['pr_auc']:.6f}, "
               f"{s['pr_auc']-scores[k]['pr_auc']:.6f} below {LABEL[lead]}, with ROC-AUC {scores[k]['roc_auc']:.6f}. "
               f"It scored a single transformed loan in {v['single_inference_ms']:.4f} ms, trained in {v['train_time_sec']:.2f} s and used {v['model_size_mb']:.3f} MB. "
-              f"{LABEL[lead]} took {eff[lead]['single_inference_ms']/v['single_inference_ms']:.1f} times as long per single prediction. "
               "This choice favors low-latency ranking. A deployment using absolute default probabilities would also need calibration checked on its intended population.", "",
-              "The [analysis artifacts](../artifacts/analysis/) contain all nine figures and the full-precision UI payloads."]
+              "The [analysis artifacts](../artifacts/analysis/) contain all eleven figures and their UI payloads."]
+    tuning=json.loads((root/"artifacts/metrics/tuning_summary.json").read_text())
+    lines+=["", "## Hyperparameter Tuning & Generalization Analysis", "",
+            "Each script evaluates four or five prespecified configurations against the same 45,000 validation loans. "
+            "Average precision selects the winner, with validation ROC-AUC breaking ties. Random forest, AdaBoost and gradient boosting "
+            "search on a seed-42 stratified sample of 60,000 training loans. The other six search on all 210,000. "
+            "XGBoost, LightGBM and CatBoost monitor validation PR performance with 25-round patience and a 500-round ceiling. "
+            "The final full-training refit uses the selected round count. Search time and final fit time are measured separately.",
+            "", "The final estimator selects its F1 threshold on validation. Test predictions are computed only after selection. "
+            "Baseline and tuned scores below refer to the same held-out borrowers. This is a retrospective comparison on the previously reported test cohort.", ""]
+    lines+=table(["Model","Selected parameters","Trials","Search (s)","Final fit (s)"],
+                 [[LABEL[k],", ".join(f"`{p}={v}`" for p,v in r["best_params"].items()),
+                   r["trials_evaluated"],fn(r["tuning_time_sec"]),fn(r["final_train_time_sec"])] for k,r in tuning.items()])
+    rounds={LABEL[k]:tuning[k]["best_params"][p] for k,p in
+            (("xgboost","n_estimators"),("lightgbm","n_estimators"),("catboost","iterations"))}
+    lines += ["The final boosting round counts were " + ", ".join(f"{k} {n}" for k,n in rounds.items()) +
+              ". A count of 500 means the validation-selected iteration reached the search ceiling.", ""]
+    lines+=table(["Model","Baseline AP","Tuned AP","Δ AP","Baseline ROC","Tuned ROC","Δ ROC","Baseline F1","Tuned F1","Δ F1"],
+                 [[LABEL[k],*[fn(r[f"{s}_{m}"]) for m in ("pr_auc","roc_auc","f1") for s in ("baseline","tuned","delta")]] for k,r in tuning.items()])
+    lines+=table(["Model","Train ROC","Val ROC","Test ROC","ROC gap","Train AP","Val AP","Test AP","AP gap"],
+                 [[LABEL[k],*[fn(r[f"{s}_{m}"]) for m in ("roc_auc","pr_auc") for s in ("train","val","test","overfit_gap")]] for k,r in tuning.items()])
+    broad=max(tuning,key=lambda k:tuning[k]["overfit_gap_roc_auc"])
+    tree=tuning["decision_tree"]
+    deepest=max(tree["tuning_trials"],key=lambda trial:trial["params"]["max_depth"])
+    lines += [f"{LABEL[broad]} has the largest train-minus-test ROC-AUC gap ({tuning[broad]['overfit_gap_roc_auc']:+.6f}). "
+              f"The decision tree selected depth {tree['best_params']['max_depth']}, a minimum of {tree['best_params']['min_samples_leaf']} loans per leaf "
+              f"and pruning alpha {tree['best_params']['ccp_alpha']}. These settings constrain partition size and complexity. "
+              f"The selected configuration reached validation AP {tree['val_pr_auc']:.6f}; the depth-{deepest['params']['max_depth']} "
+              f"candidate reached {deepest['val_pr_auc']:.6f}. Its observed ROC-AUC gap is {tree['overfit_gap_roc_auc']:+.6f}, "
+              f"with a test ROC-AUC change of {tree['delta_roc_auc']:+.6f} from baseline.",
+              "Gaps can reflect overfitting, changing vintages and differing default prevalence. "
+              f"Training prevalence is {audit['splits']['train']['positives']/audit['splits']['train']['rows']:.2%}, "
+              f"compared with {prevalence:.2%} on test, so even the no-skill AP baseline shifts. "
+              "The gaps alone cannot isolate the effect of pruning or prove that regularization improved stability. "
+              "Validation winners can lose ground on test. All signed changes, including decreases, are retained."]
     (root/"docs/ANALYSIS_REPORT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")

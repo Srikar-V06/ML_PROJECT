@@ -12,5 +12,14 @@ def build(metadata):
     ])
 
 
+CONFIGS = [
+    dict(pca__n_components=0.85, lr__C=0.1),
+    dict(pca__n_components=0.9, lr__C=1),
+    dict(pca__n_components=0.95, lr__C=10),
+    dict(pca__n_components=0.99, lr__C=1),
+    dict(pca__n_components=0.95, lr__C=0.1),
+]
+
+
 if __name__ == "__main__":
-    benchmark("pca_logistic_regression", build, weight_arg=None)
+    benchmark("pca_logistic_regression", build, CONFIGS)

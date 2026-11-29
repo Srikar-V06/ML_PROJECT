@@ -1,0 +1,74 @@
+{
+ "logistic_regression": {
+  "delta_pr_auc": 0.0010004699793940142,
+  "baseline_pr_auc": 0.41843166240618346,
+  "tuned_pr_auc": 0.41943213238557747,
+  "delta_roc_auc": 0.0004448880832254032,
+  "baseline_roc_auc": 0.7372287856397898,
+  "tuned_roc_auc": 0.7376736737230152
+ },
+ "pca_logistic_regression": {
+  "delta_pr_auc": -0.0001790232010722148,
+  "baseline_pr_auc": 0.41953445054001154,
+  "tuned_pr_auc": 0.4193554273389393,
+  "delta_roc_auc": -0.00017034214537059444,
+  "baseline_roc_auc": 0.7372119936120054,
+  "tuned_roc_auc": 0.7370416514666348
+ },
+ "decision_tree": {
+  "delta_pr_auc": -0.0008503694659534045,
+  "baseline_pr_auc": 0.39023072402599673,
+  "tuned_pr_auc": 0.38938035456004333,
+  "delta_roc_auc": 0.0016023317121138803,
+  "baseline_roc_auc": 0.7229921130211618,
+  "tuned_roc_auc": 0.7245944447332757
+ },
+ "random_forest": {
+  "delta_pr_auc": 0.002353404023194061,
+  "baseline_pr_auc": 0.4145232993497683,
+  "tuned_pr_auc": 0.41687670337296234,
+  "delta_roc_auc": 0.0015474277894723665,
+  "baseline_roc_auc": 0.7362488057475463,
+  "tuned_roc_auc": 0.7377962335370186
+ },
+ "adaboost": {
+  "delta_pr_auc": 0.00886772656894469,
+  "baseline_pr_auc": 0.40837706509721006,
+  "tuned_pr_auc": 0.41724479166615475,
+  "delta_roc_auc": 0.0063862292934546705,
+  "baseline_roc_auc": 0.7301198812966538,
+  "tuned_roc_auc": 0.7365061105901085
+ },
+ "gradient_boosting": {
+  "delta_pr_auc": 0.007089882716521001,
+  "baseline_pr_auc": 0.4167386219513328,
+  "tuned_pr_auc": 0.4238285046678538,
+  "delta_roc_auc": 0.003976819519263763,
+  "baseline_roc_auc": 0.7370811337916457,
+  "tuned_roc_auc": 0.7410579533109095
+ },
+ "xgboost": {
+  "delta_pr_auc": 0.0032374460864334487,
+  "baseline_pr_auc": 0.42350977648973365,
+  "tuned_pr_auc": 0.4267472225761671,
+  "delta_roc_auc": 0.00269018845935598,
+  "baseline_roc_auc": 0.7408882181809291,
+  "tuned_roc_auc": 0.7435784066402851
+ },
+ "lightgbm": {
+  "delta_pr_auc": 0.004784298013171817,
+  "baseline_pr_auc": 0.42142622631667603,
+  "tuned_pr_auc": 0.42621052432984785,
+  "delta_roc_auc": 0.0029206483559875984,
+  "baseline_roc_auc": 0.7406669115189188,
+  "tuned_roc_auc": 0.7435875598749064
+ },
+ "catboost": {
+  "delta_pr_auc": 0.003576107297011688,
+  "baseline_pr_auc": 0.4243694046210686,
+  "tuned_pr_auc": 0.4279455119180803,
+  "delta_roc_auc": 0.0029525259550255978,
+  "baseline_roc_auc": 0.740656109122587,
+  "tuned_roc_auc": 0.7436086350776125
+ }
+}

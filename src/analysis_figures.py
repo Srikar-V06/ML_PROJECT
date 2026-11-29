@@ -128,7 +128,7 @@ def feature_figures(study,out):
     ax=axes[0,1]; positions=np.arange(len(budgets))
     for m,label in (("roc_auc","ROC-AUC"),("pr_auc","Average precision")):
         ax.plot(positions,[b[m] for b in budgets],marker="o",label=label)
-    ax.set(xticks=positions,xticklabels=["50","70","80","90","95","99","Full LR"],xlabel="Variance retained (%)",title="Full-split linear models")
+    ax.set(xticks=positions,xticklabels=[f"{100*b['budget']:.0f}" if b['budget']<1 else "Full LR" for b in budgets],xlabel="Variance retained (%)",title="Full-split linear models")
     ax.legend(frameon=False)
     for ax,metric in zip(axes[1],("roc_auc","pr_auc")):
         for i,(k,values) in enumerate(study["top_k"].items()):
@@ -190,5 +190,8 @@ def render(reports,result,y,out,root):
     predictions(reports,y,out)
     feature_figures(result,out)
     models,fronts=efficiency(reports,out)
+    summary=json.loads((root/"artifacts/metrics/tuning_summary.json").read_text())
+    from tuning_figures import render_tuning
+    render_tuning(summary,out)
     from analysis_report import report
     report(reports,result,models,fronts,root)
