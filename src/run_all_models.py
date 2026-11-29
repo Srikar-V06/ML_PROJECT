@@ -24,6 +24,14 @@ def run(aggregate_only=False):
         row = {"model_key": key, "is_baseline": reference}
         for setting, scores in report["metrics"].items():
             row.update({f"{setting}_{k}": v for k, v in scores.items()})
+        if "uncalibrated_metrics" in report:
+            row["uncalibrated_brier_score"] = report["uncalibrated_metrics"]["brier_score"]
+            row["uncalibrated_ece"] = report["uncalibrated_metrics"]["ece"]
+            row["uncalibrated_log_loss"] = report["uncalibrated_metrics"]["log_loss"]
+        else:
+            row["uncalibrated_brier_score"] = row.get("tuned_brier_score")
+            row["uncalibrated_ece"] = row.get("tuned_ece")
+            row["uncalibrated_log_loss"] = row.get("tuned_log_loss")
         for field in ("train_time_sec", "single_inference_ms", "batch_inference_ms_per_1k",
                       "model_size_mb", "complexity_summary"):
             row[field] = report[field]

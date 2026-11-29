@@ -1,6 +1,6 @@
 {
-  "source": "data\\raw\\data\\processed\\p1p2_300k\\sample_with_member_id.csv",
-  "sha256": "cbc4e1c0a0ec073c081eed347b1104f2d4e52737c4fa6855f76e1c19f8ee071f",
+  "source": "data/processed/p1p2_300k/sample.parquet",
+  "sha256": "f0d0564560252aacb95127afbb0be900e94c64acba15fc9557eae5f27d4eadbf",
   "input_rows": 300000,
   "modeling_rows": 300000,
   "raw_schema_count": 99,
