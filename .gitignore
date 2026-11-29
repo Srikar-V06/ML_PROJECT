@@ -1,0 +1,10 @@
+data/
+*.joblib
+*.pkl
+*.csv
+*.csv.gz
+*.parquet
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
