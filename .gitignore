@@ -29,3 +29,8 @@ artifacts/p1p2_300k/plots/woe_scorecard_*.png
 
 catboost_info/
 !artifacts/p5/tables/*.csv
+
+# Local outputs from the earlier 200k experiment
+/artifacts/block2/
+/artifacts/plots/
+!analyses/risk_bands.csv

@@ -82,6 +82,16 @@ def score_dataframe(df_raw: pd.DataFrame, model_key: str, apply_platt: bool = Tr
     return np.asarray(p, dtype=float)
 
 
+def _local_contributions(name, pipe, X, fields):
+    if name != "logreg_baseline":
+        return explain(pipe, X, fields)
+    # Contributions relative to zero in the encoded feature space.
+    pre, model = pipe[:-1], pipe[-1]
+    matrix = pre.transform(X)
+    values = matrix.toarray() if hasattr(matrix, "toarray") else np.asarray(matrix)
+    return aggregate(values * model.coef_[0], list(pre.get_feature_names_out()), fields), float(model.intercept_[0])
+
+
 def explain_single(row_raw: pd.DataFrame, model_key: str) -> tuple[pd.Series, float]:
     """Return (field-level SHAP Series sorted by |SHAP| desc, base_logit) for 1 applicant."""
     X, _ = validate_and_prepare(row_raw)
@@ -95,20 +105,11 @@ def explain_single(row_raw: pd.DataFrame, model_key: str) -> tuple[pd.Series, fl
         base_total = float(meta["intercept"])
         for m_name, m_pipe in pipe.members:
             w = float(weights[m_name])
-            if m_name == "logreg_baseline":
-                # StandardScaler already centers to train mean; for 1 row Z.mean(0)==Z so use coef*Z directly
-                pre, mod = m_pipe[:-1], m_pipe[-1]
-                Z = pre.transform(X)
-                Z = np.asarray(Z.toarray() if hasattr(Z, "toarray") else Z, dtype=float)
-                from src.analysis.block4_shap import aggregate
-                phi_m = aggregate(mod.coef_[0] * Z, list(pre.get_feature_names_out()), fields)
-                b_m = float(mod.intercept_[0])
-            else:
-                phi_m, b_m = explain(m_pipe, X, fields)
+            phi_m, b_m = _local_contributions(m_name, m_pipe, X, fields)
             phi_total = phi_m * w if phi_total is None else phi_total.add(phi_m * w, fill_value=0.0)
             base_total += w * b_m
         s = phi_total.iloc[0]
     else:
-        phi, base_total = explain(pipe, X, fields)
+        phi, base_total = _local_contributions(base_name, pipe, X, fields)
         s = phi.iloc[0]
     return s.reindex(s.abs().sort_values(ascending=False).index), float(base_total)

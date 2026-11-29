@@ -4,6 +4,7 @@ import pandas as pd
 from scipy.stats import norm
 
 from src.audit.schema import CLEAN
+from preprocessing.figures import graph_path
 from src.utils.io import artifact
 
 
@@ -40,6 +41,6 @@ def study(train, cfg):
     if len(top):
         top.plot.barh(x="feature_name", y=["default_rate_missing", "default_rate_present"], figsize=(9, 5))
         plt.tight_layout()
-        plt.savefig(artifact(cfg, "plots/missingness_default_rates.png"))
+        plt.savefig(graph_path(cfg, "missingness_default_rates.png"))
         plt.close()
     return table

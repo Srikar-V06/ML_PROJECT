@@ -9,6 +9,7 @@ from src.audit.missingness import study
 from src.audit.schema import classify, select_inputs
 from src.data.splits import load
 from src.models.baselines import model_frame, sanity
+from preprocessing.figures import graph_path
 from src.utils.io import artifact, cli_config, write_json
 from src.utils.logging import log
 
@@ -55,7 +56,7 @@ def compare(cfg, train, val, clean, post):
     result.plot.bar(ax=axes[0], rot=0, ylim=(0, 1.05), title="Validation discrimination")
     imports.head(6).sort_values().plot.barh(ax=axes[1], title="Servicing features by gain")
     fig.tight_layout()
-    fig.savefig(artifact(cfg, "plots/leakage_comparison.png"))
+    fig.savefig(graph_path(cfg, "leakage_comparison.png"))
     plt.close(fig)
 
 

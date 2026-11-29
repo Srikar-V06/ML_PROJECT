@@ -6,9 +6,15 @@ from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 from sklearn.neighbors import NearestNeighbors
 
-from src.analysis.block2_trees import save_plot
 from src.features.block2 import build_preprocessor
+from preprocessing.figures import graph_path
 from src.utils.io import artifact
+
+
+def save_plot(fig, cfg, name):
+    fig.tight_layout()
+    fig.savefig(graph_path(cfg, f"block2_{name}.png"), dpi=140, bbox_inches="tight")
+    plt.close(fig)
 
 
 def eda(X, y, dates, flags, cfg):

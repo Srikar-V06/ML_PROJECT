@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.prep_lending_club import linked_members, stratify
+from preprocessing.prep_lending_club import linked_members, stratify
 from src.data.splits import verify_borrowers
 from src.utils.io import digest
 

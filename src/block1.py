@@ -3,8 +3,8 @@ import pandas as pd
 
 from src.audit.leakage import run as audit
 from src.data.download import ensure
-from src.data.prep_lending_club import run as prepare_lending
-from src.data.prep_prosper import run as prepare_prosper
+from preprocessing.prep_lending_club import run as prepare_lending
+from preprocessing.prep_prosper import run as prepare_prosper
 from src.data.splits import freeze
 from src.evaluation.comparison import run as compare
 from src.train import run as train

@@ -11,6 +11,7 @@ import pandas as pd
 from scipy.stats import ks_2samp
 
 from src.audit.schema import classify
+from preprocessing.figures import graph_path
 from src.utils.io import artifact, cli_config, digest, write_json
 from src.utils.logging import log
 
@@ -100,7 +101,7 @@ def representation(cfg, pool, sample):
     table.to_csv(artifact(cfg, "sampling_representativeness.csv"), index=False)
     table.dropna(subset=["psi"]).plot.barh(x="feature", y="psi", legend=False, xlabel="Population stability index")
     plt.tight_layout()
-    plt.savefig(artifact(cfg, "plots/sampling_representativeness.png"))
+    plt.savefig(graph_path(cfg, "sampling_representativeness.png"))
     plt.close()
     assert table.psi.max() < .01
     assert table.query("measure == 'default_rate'").difference.max() < .0015
@@ -153,7 +154,7 @@ def run(cfg):
     curves.plot(figsize=(10, 4), ylabel="Fraction resolved", xlabel="Issue quarter")
     plt.axhline(cfg["maturity_threshold"], linestyle="--", color="grey")
     plt.tight_layout()
-    plt.savefig(artifact(cfg, "plots/censoring_by_vintage.png"))
+    plt.savefig(graph_path(cfg, "censoring_by_vintage.png"))
     plt.close()
     mature = curves[36].dropna().ge(cfg["maturity_threshold"]).cummin()
     cutoff = mature[mature].index[-1]

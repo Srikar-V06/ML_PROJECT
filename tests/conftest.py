@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from src.audit.leakage import run as audit
-from src.data.prep_lending_club import run as prepare
+from preprocessing.prep_lending_club import run as prepare
 from src.data.splits import freeze, load
 from src.utils.io import config
 

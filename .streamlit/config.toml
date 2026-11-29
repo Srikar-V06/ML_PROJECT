@@ -1,0 +1,12 @@
+[server]
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#176954"
+backgroundColor = "#FAFAF7"
+secondaryBackgroundColor = "#E9EFEB"
+textColor = "#172D27"
+font = "sans serif"

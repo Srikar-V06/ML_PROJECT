@@ -1,3 +1,5 @@
+For the current local dashboard and terminal commands, see [the branch 6 guide](README.md). The notes below describe the original project stages.
+
 # Handoff to P4 (Block 4 — Calibration & Additional Analyses A / D / F)
 
 **Status:** Block 3 frozen (`tag: block3-freeze`). All 26 candidate models (P1 baselines, P2 classical/PCA, and P3 boosters, imbalance arms, monotone LightGBM, and ensembles) have been frozen on Validation and evaluated **once** on the 45,000-borrower held-out Test cohort under a cryptographic SHA-256 manifest lock.
