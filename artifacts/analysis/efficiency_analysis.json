@@ -2,36 +2,36 @@
  "models": {
   "logistic_regression": {
    "is_baseline": false,
-   "train_time_sec": 6.994887100008782,
-   "single_inference_ms": 0.16316299996105954,
-   "model_size_mb": 0.001122,
-   "batch_inference_ms_per_1k": 0.38179000257514417,
+   "train_time_sec": 2.0206908339996517,
+   "single_inference_ms": 0.02070353999897634,
+   "model_size_mb": 0.001205,
+   "batch_inference_ms_per_1k": 0.05074159998912364,
    "complexity_summary": {
     "lr_parameters": 178
    },
-   "roc_auc": 0.7376736737230152,
-   "pr_auc": 0.41943213238557747
+   "roc_auc": 0.737673696950645,
+   "pr_auc": 0.4194322595040677
   },
   "pca_logistic_regression": {
    "is_baseline": false,
-   "train_time_sec": 1.643518100026995,
-   "single_inference_ms": 0.17388800013577566,
-   "model_size_mb": 0.03369,
-   "batch_inference_ms_per_1k": 0.9609000000637025,
+   "train_time_sec": 0.21427837500050373,
+   "single_inference_ms": 0.08677250000346248,
+   "model_size_mb": 0.03274,
+   "batch_inference_ms_per_1k": 0.1486250000198197,
    "complexity_summary": {
     "lr_parameters": 66,
     "pca_components": 65,
-    "explained_variance": 0.9908140301704407
+    "explained_variance": 0.9908259510993958
    },
-   "roc_auc": 0.7370416514666348,
-   "pr_auc": 0.4193554273389393
+   "roc_auc": 0.7370414037052512,
+   "pr_auc": 0.4193521677004908
   },
   "decision_tree": {
    "is_baseline": false,
-   "train_time_sec": 10.233947200002149,
-   "single_inference_ms": 0.04446600010851398,
-   "model_size_mb": 0.005087,
-   "batch_inference_ms_per_1k": 0.21266000112518668,
+   "train_time_sec": 3.141666041999997,
+   "single_inference_ms": 0.017892079999910493,
+   "model_size_mb": 0.005191,
+   "batch_inference_ms_per_1k": 0.04728339999928721,
    "complexity_summary": {
     "trees": 1,
     "max_depth": 8,
@@ -42,24 +42,24 @@
   },
   "random_forest": {
    "is_baseline": false,
-   "train_time_sec": 33.85256590001518,
-   "single_inference_ms": 49.63338299974566,
-   "model_size_mb": 23.842146,
-   "batch_inference_ms_per_1k": 78.17398000042886,
+   "train_time_sec": 11.995046000000002,
+   "single_inference_ms": 13.338862294999672,
+   "model_size_mb": 23.823671,
+   "batch_inference_ms_per_1k": 12.945362500067858,
    "complexity_summary": {
     "trees": 200,
     "max_depth": 14,
-    "total_leaves": 318512
+    "total_leaves": 318254
    },
-   "roc_auc": 0.7377962335370186,
-   "pr_auc": 0.41687670337296234
+   "roc_auc": 0.7377386197242423,
+   "pr_auc": 0.41690606920606343
   },
   "adaboost": {
    "is_baseline": false,
-   "train_time_sec": 328.3304809999536,
-   "single_inference_ms": 11.666337999922689,
-   "model_size_mb": 0.026937,
-   "batch_inference_ms_per_1k": 28.017959999851882,
+   "train_time_sec": 113.203339916,
+   "single_inference_ms": 4.56068333499843,
+   "model_size_mb": 0.026929,
+   "batch_inference_ms_per_1k": 11.686637499951757,
    "complexity_summary": {
     "trees": 200,
     "max_depth": 1,
@@ -70,10 +70,10 @@
   },
   "gradient_boosting": {
    "is_baseline": false,
-   "train_time_sec": 716.6700253999443,
-   "single_inference_ms": 0.21751100022811443,
-   "model_size_mb": 0.110011,
-   "batch_inference_ms_per_1k": 5.122409999603406,
+   "train_time_sec": 209.4576780840007,
+   "single_inference_ms": 0.06812499999796273,
+   "model_size_mb": 0.110118,
+   "batch_inference_ms_per_1k": 2.128691600046295,
    "complexity_summary": {
     "trees": 200,
     "max_depth": 3,
@@ -84,47 +84,47 @@
   },
   "xgboost": {
    "is_baseline": false,
-   "train_time_sec": 16.573119799955748,
-   "single_inference_ms": 0.5363795001176186,
-   "model_size_mb": 0.217028,
-   "batch_inference_ms_per_1k": 4.1042600001674145,
+   "train_time_sec": 7.47328004100018,
+   "single_inference_ms": 0.1119102099983138,
+   "model_size_mb": 0.229334,
+   "batch_inference_ms_per_1k": 1.2060834000294562,
    "complexity_summary": {
-    "trees": 500
+    "trees": 529
    },
-   "roc_auc": 0.7435784066402851,
-   "pr_auc": 0.4267472225761671
+   "roc_auc": 0.7433489641138356,
+   "pr_auc": 0.4271942008522278
   },
   "lightgbm": {
    "is_baseline": false,
-   "train_time_sec": 9.056258799973875,
-   "single_inference_ms": 0.15311499999370426,
-   "model_size_mb": 0.629656,
-   "batch_inference_ms_per_1k": 12.935269996523857,
+   "train_time_sec": 6.674894249999852,
+   "single_inference_ms": 0.0455845850001424,
+   "model_size_mb": 0.730126,
+   "batch_inference_ms_per_1k": 8.64607920002527,
    "complexity_summary": {
-    "trees": 391
+    "trees": 454
    },
-   "roc_auc": 0.7435875598749064,
-   "pr_auc": 0.42621052432984785
+   "roc_auc": 0.7436294965861253,
+   "pr_auc": 0.4259188801271977
   },
   "catboost": {
    "is_baseline": false,
-   "train_time_sec": 11.899762100016233,
-   "single_inference_ms": 0.8786580001469702,
-   "model_size_mb": 0.229344,
-   "batch_inference_ms_per_1k": 3.031210001790896,
+   "train_time_sec": 16.951789583999926,
+   "single_inference_ms": 0.26808250000158296,
+   "model_size_mb": 1.51875,
+   "batch_inference_ms_per_1k": 1.146412500020233,
    "complexity_summary": {
-    "trees": 279,
-    "total_leaves": 17856
+    "trees": 584,
+    "total_leaves": 149504
    },
-   "roc_auc": 0.7436086350776125,
-   "pr_auc": 0.4279455119180803
+   "roc_auc": 0.7439981624281451,
+   "pr_auc": 0.428703488963481
   },
   "dummy_baseline": {
    "is_baseline": true,
-   "train_time_sec": 0.011569099966436625,
-   "single_inference_ms": 0.014227499777916819,
-   "model_size_mb": 0.000422,
-   "batch_inference_ms_per_1k": 0.04188999882899225,
+   "train_time_sec": 0.004697667000073125,
+   "single_inference_ms": 0.004199165000500216,
+   "model_size_mb": 0.000494,
+   "batch_inference_ms_per_1k": 0.008045799950195942,
    "complexity_summary": "0 learned feature weights (prior probability constant)",
    "roc_auc": 0.5,
    "pr_auc": 0.1990888888888889
@@ -141,17 +141,20 @@
    "pr_auc": [
     "logistic_regression",
     "pca_logistic_regression",
+    "xgboost",
     "lightgbm",
     "catboost"
    ]
   },
   "single_inference_ms": {
    "roc_auc": [
+    "logistic_regression",
     "decision_tree",
     "lightgbm",
     "catboost"
    ],
    "pr_auc": [
+    "logistic_regression",
     "decision_tree",
     "xgboost",
     "lightgbm",
@@ -163,6 +166,7 @@
     "logistic_regression",
     "gradient_boosting",
     "xgboost",
+    "lightgbm",
     "catboost"
    ],
    "pr_auc": [

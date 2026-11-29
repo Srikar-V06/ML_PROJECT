@@ -1,7 +1,7 @@
 """Generate the course report using the same measured values as the figures."""
 import json
 import numpy as np
-from analysis_figures import DISPLAY as LABEL
+from src.analysis_figures import DISPLAY as LABEL
 from src.models.common import BASELINE
 
 
@@ -38,11 +38,11 @@ def report(reports,study,eff,fronts,root):
            "", "The primary models use 210,000 chronological training loans. F1 thresholds maximize F1 on 45,000 separate validation loans. "
            "The 45,000 later test loans include 8,959 defaults. Ranking metrics use continuous predictions. PR-AUC here is average precision. "
            "Brier score is mean squared probability error and lower is better.", "",
-           f"The controlled studies use seed 42 to stratify within the original train and test pools. "
-           f"The 70,000 training loans contain {study['train_defaults']:,} defaults and the 30,000 test loans contain {study['test_defaults']:,}. "
+           f"The controlled studies use seed 42 to stratify within the original train and validation pools. "
+           f"The 70,000 training loans contain {study['train_defaults']:,} defaults and the 30,000 validation loans contain {study['test_defaults']:,}. "
            "Each subset preserves its source prevalence to the nearest feasible whole loan. All conditions share these same loans. "
-           "The controlled transformer, feature ranking and class weights use the 70,000 training rows. "
-           "The separate original validation set supplies thresholds for each refit and is outside the 100,000 benchmark rows.",
+           "The controlled transformer, feature ranking, class weights, and internal F1 thresholds use only the 70,000 training rows. "
+           "Test rows are excluded from all ablations, Top-K curves, PCA sweeps, and permutation importance.",
            "", "## Full-split leaderboard",""]
     lines+=table(["Model","ROC-AUC","PR-AUC","F1","Brier","Precision","Recall","Threshold"],
                  [[LABEL[k],*[fn(scores[k][m]) for m in ("roc_auc","pr_auc","f1","brier_score","precision","recall","threshold")]] for k in [*ranked,BASELINE]])
@@ -63,25 +63,39 @@ def report(reports,study,eff,fronts,root):
               f"Compared with {LABEL[runner_up]}, {LABEL[lead]}'s largest contribution to its net average-precision advantage "
               f"comes from the {bands[j]:.0%}–{bands[j+1]:.0%} recall interval. Integrating the empirical precision steps over "
               f"that interval gives a difference of {gain[j]:+.6f}, within an overall difference of {gain.sum():+.6f}.",
-              f"{LABEL[brier]} has the lowest Brier score ({scores[brier]['brier_score']:.6f}). "
-              "Class weighting affects the probability scale. The reliability plot compares observed defaults with mean predictions in each occupied bin. "
-              "The leaderboard describes this held-out vintage and provides no uncertainty interval for small gaps.", "",
-              "## Feature contributions","",
+              f"{LABEL[brier]} has the lowest calibrated Brier score ({scores[brier]['brier_score']:.6f}, beating the constant prior {reference['brier_score']:.6f}). "
+              "Post-hoc Platt scaling fitted strictly on Validation leaves ROC-AUC and PR-AUC unchanged while eliminating class-weight probability distortion.", ""]
+    sig_path = root / "artifacts/metrics/significance_tests.json"
+    if sig_path.is_file():
+        sig = json.loads(sig_path.read_text(encoding="utf-8"))
+        lines += ["## Statistical Significance & 95% Bootstrap Confidence Intervals", "",
+                  f"Computed via exact paired DeLong ROC-AUC tests and `{sig['n_bootstrap']:,}`-resample paired bootstrap on all `45,000` held-out Test rows (`p_holm` = Holm-Bonferroni adjusted across comparisons):", ""]
+        lines += table(["Comparison", "Δ ROC-AUC (95% CI)", "DeLong p_holm", "Δ PR-AUC (95% CI)", "Bootstrap PR p_holm", "Δ Brier (Cal - Peer)"],
+                       [[f"{LABEL.get(c['model_a'], c['model_a'])} vs {LABEL.get(c['model_b'], c['model_b'])}",
+                         f"{c['delong_roc']['difference']:+.5f} [{c['delong_roc']['ci95'][0]:+.5f}, {c['delong_roc']['ci95'][1]:+.5f}]",
+                         f"{c['delong_roc']['p_holm']:.2e}",
+                         f"{c['paired_bootstrap']['pr_auc']['difference']:+.5f} [{c['paired_bootstrap']['pr_auc']['ci95'][0]:+.5f}, {c['paired_bootstrap']['pr_auc']['ci95'][1]:+.5f}]",
+                         f"{c['paired_bootstrap']['pr_auc']['p_holm']:.3f}",
+                         f"{c['paired_bootstrap']['brier_score']['difference']:+.5f}"]
+                        for c in sig["pairwise_comparisons"]])
+        lines += [f"**Interpretation:** `{sig['leader']}` significantly outperforms Logistic Regression, PCA+LR, Random Forest, Decision Tree, AdaBoost, and Gradient Boosting on ROC-AUC (`p_holm < 1e-6`). Differences among the top three gradient boosters (`catboost`, `lightgbm`, `xgboost`, within `0.0004–0.0007` ROC-AUC) are not statistically distinguishable on DeLong (`p_holm >= 0.53`), making post-hoc calibration and inference latency the operational tie-breakers.", ""]
+    lines += [
+              "## Feature contributions (Validation)", "",
               "Each row lists the three highest-ranked processed inputs. LR uses absolute coefficients times training standard deviation. "
               "PCA + LR coefficients are projected back to input space first. Scikit-learn trees use impurity-based importance, "
               "XGBoost uses gain, LightGBM uses split counts, and CatBoost uses prediction-value change. Their magnitudes have different units.", ""]
     def top3(d):
         return sorted(d,key=d.get,reverse=True)[:3]
     lines+=table(["Model","First","Second","Third"],[[LABEL[k],*top3(v)] for k,v in study["importance"]["native"].items()])
-    lines+=["The ROC-AUC and average-precision leaders received five feature shuffles per column. If one model leads both metrics, the average-precision runner-up is included. Each model uses the same seeded, "
-            "stratified 10,000 test loans. Values below give mean loss of average precision and standard deviation across repeats. "
+    lines+=["The ROC-AUC and average-precision leaders received five feature shuffles per column. Each model uses the same seeded, "
+            "stratified 10,000 validation loans. Values below give mean loss of average precision and standard deviation across repeats. "
             "Correlated inputs can substitute for one another, which can reduce the measured loss.", ""]
     for k,v in study["importance"]["permutation"].items():
         best=sorted(v,key=lambda c:v[c]["mean"],reverse=True)[:3]
         drivers=", ".join(f"{c} ({v[c]['mean']:.5f} ± {v[c]['sd']:.5f})" for c in best)
         lines.append(f"- **{LABEL[k]}**. {drivers}.")
-    lines+=["","## Matched group ablations","",
-            "Each cell gives Δ ROC-AUC / Δ PR-AUC / Δ F1, calculated as group-removed minus full-feature score on the same 30,000 test loans. "
+    lines+=["","## Matched group ablations (Validation)","",
+            "Each cell gives Δ ROC-AUC / Δ PR-AUC / Δ F1, calculated as group-removed minus full-feature score on the same 30,000 validation loans. "
             "A negative value measures performance lost when that group is removed. Grouping flags separately leaves missingness information recoverable through imputed values and correlated fields.", ""]
     groups=list(next(iter(study["ablation"].values())))
     def triple(v):
@@ -159,4 +173,14 @@ def report(reports,study,eff,fronts,root):
               f"compared with {prevalence:.2%} on test, so even the no-skill AP baseline shifts. "
               "The gaps alone cannot isolate the effect of pruning or prove that regularization improved stability. "
               "Validation winners can lose ground on test. All signed changes, including decreases, are retained."]
+    cost_path = root / "artifacts/metrics/cost_analysis.json"
+    if cost_path.is_file():
+        cost = json.loads(cost_path.read_text(encoding="utf-8"))
+        ec = cost["train_economics"]
+        lines += ["", "## Cost-Sensitive Lending Policy Summary", "",
+                  f"Using Train economics (`LGD={ec['lgd_mean']:.2%}`, `net_margin={ec['net_margin_mean']:.2%}`, implied cost ratio `R={ec['cost_ratio_data']:.2f}:1`), see [`docs/MEMO_HEAD_OF_RISK.md`](MEMO_HEAD_OF_RISK.md) and [`artifacts/metrics/cost_analysis.json`](../artifacts/metrics/cost_analysis.json).", ""]
+        lines += table(["Policy", "Approval", "Approved DR", "Cost / 1k (R=10)", "Net Profit ($ USD)", "Profit / App ($)"],
+                       [[p["policy"], f"{p['approval_rate']:.1%}", f"{p['default_rate_approved']:.2%}",
+                         f"{p['unit_cost_per_1k_R10']:.1f}", f"${p['net_profit_total_usd']:,.0f}", f"${p['net_profit_per_applicant_usd']:,.2f}"]
+                        for p in cost["policies_test"]])
     (root/"docs/ANALYSIS_REPORT.md").write_text("\n".join(lines)+"\n",encoding="utf-8")

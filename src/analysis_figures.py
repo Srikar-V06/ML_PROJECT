@@ -37,12 +37,14 @@ def write_payload(out,name,obj):
     (out/name).write_text(json.dumps(obj,allow_nan=False,indent=1)+"\n",encoding="utf-8")
 
 
-def predictions(reports,y,out):
-    payload = dict(test_rows=len(y), positives=int(y.sum()), default_rate=float(y.mean()),models={})
-    edges = np.linspace(0,1,51)
-    for key,r in reports.items():
-        prob = np.asarray(r["y_prob"])
-        assert len(prob)==len(y)
+def predictions(reports, y, out, preds_dir=None):
+    payload = dict(test_rows=len(y), positives=int(y.sum()), default_rate=float(y.mean()), models={})
+    edges = np.linspace(0, 1, 51)
+    preds_root = preds_dir or (out.parents[1] / "data/processed/preds")
+    for key, r in reports.items():
+        cal_file = preds_root / f"{key}_test_cal.npy"
+        prob = np.load(cal_file) if cal_file.is_file() else np.asarray(r["y_prob"])
+        assert len(prob) == len(y)
         density = {name:np.histogram(prob[y==k],bins=edges,density=True)[0].tolist()
                    for k,name in enumerate(("non_default","default"))}
         cm = np.array(r["confusion_matrix"]["tuned"])
@@ -134,14 +136,14 @@ def feature_figures(study,out):
     ax=axes[0,1]; positions=np.arange(len(budgets))
     for m,label in (("roc_auc","ROC-AUC"),("pr_auc","Average precision")):
         ax.plot(positions,[b[m] for b in budgets],marker="o",label=label)
-    ax.set(xticks=positions,xticklabels=[f"{100*b['budget']:.0f}" if b['budget']<1 else "Full LR" for b in budgets],xlabel="Variance retained (%)",title="Full-split linear models")
+    ax.set(xticks=positions,xticklabels=[f"{100*b['budget']:.0f}" if b['budget']<1 else "Full LR" for b in budgets],xlabel="Variance retained (%)",title="Validation linear models")
     ax.legend(frameon=False)
     for ax,metric in zip(axes[1],("roc_auc","pr_auc")):
         for i,(k,values) in enumerate(study["top_k"].items()):
             ax.plot(range(5),[values[n][metric] for n in ("10","20","35","50","All")],STYLES[i],
                     marker=".",label=SHORT[i],color=COLORS[k])
         ax.set(xticks=range(5),xticklabels=["10","20","35","50","All"],xlabel="Ranked processed features",
-               ylabel="ROC-AUC" if metric=="roc_auc" else "Average precision",title="Matched 100,000-loan benchmark")
+               ylabel="ROC-AUC" if metric=="roc_auc" else "Average precision",title="Matched 100k Validation benchmark")
         floor=.5 if metric=="roc_auc" else study["test_defaults"]/study["test_rows"]
         ax.axhline(floor,color=COLORS[BASELINE],ls="--",lw=1,label="Reference floor")
     axes[1,1].legend(fontsize=7,ncol=3,frameon=False)
@@ -203,7 +205,7 @@ def render(reports,result,y,out,root):
     feature_figures(result,out)
     models,fronts=efficiency(reports,out)
     summary=json.loads((root/"artifacts/metrics/tuning_summary.json").read_text())
-    from tuning_figures import render_tuning
+    from src.tuning_figures import render_tuning
     render_tuning(summary,out)
-    from analysis_report import report
+    from src.analysis_report import report
     report(reports,result,models,fronts,root)

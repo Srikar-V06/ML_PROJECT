@@ -1,23 +1,23 @@
 {
  "logistic_regression": {
-  "overfit_gap_pr_auc": -0.07047479200837786,
-  "train_pr_auc": 0.3489573403771996,
-  "val_pr_auc": 0.43081725367611123,
-  "test_pr_auc": 0.41943213238557747,
-  "overfit_gap_roc_auc": -0.022128411145119653,
-  "train_roc_auc": 0.7155452625778955,
-  "val_roc_auc": 0.746545778957654,
-  "test_roc_auc": 0.7376736737230152
+  "overfit_gap_pr_auc": -0.07047491841602832,
+  "train_pr_auc": 0.3489573410880394,
+  "val_pr_auc": 0.43081683242982316,
+  "test_pr_auc": 0.4194322595040677,
+  "overfit_gap_roc_auc": -0.022128430323346104,
+  "train_roc_auc": 0.7155452666272989,
+  "val_roc_auc": 0.7465457774257681,
+  "test_roc_auc": 0.737673696950645
  },
  "pca_logistic_regression": {
-  "overfit_gap_pr_auc": -0.07348824799385417,
-  "train_pr_auc": 0.34586717934508515,
-  "val_pr_auc": 0.43031504861480296,
-  "test_pr_auc": 0.4193554273389393,
-  "overfit_gap_roc_auc": -0.023434553572748595,
-  "train_roc_auc": 0.7136070978938862,
-  "val_roc_auc": 0.746432436256185,
-  "test_roc_auc": 0.7370416514666348
+  "overfit_gap_pr_auc": -0.07348360489931038,
+  "train_pr_auc": 0.3458685628011804,
+  "val_pr_auc": 0.43031315578920504,
+  "test_pr_auc": 0.4193521677004908,
+  "overfit_gap_roc_auc": -0.023434384307491674,
+  "train_roc_auc": 0.7136070193977595,
+  "val_roc_auc": 0.7464320869862133,
+  "test_roc_auc": 0.7370414037052512
  },
  "decision_tree": {
   "overfit_gap_pr_auc": -0.06716473394498862,
@@ -30,14 +30,14 @@
   "test_roc_auc": 0.7245944447332757
  },
  "random_forest": {
-  "overfit_gap_pr_auc": 0.04682181894228782,
-  "train_pr_auc": 0.46369852231525016,
-  "val_pr_auc": 0.42758973432708064,
-  "test_pr_auc": 0.41687670337296234,
-  "overfit_gap_roc_auc": 0.0538430493184745,
-  "train_roc_auc": 0.7916392828554931,
-  "val_roc_auc": 0.7459942433752195,
-  "test_roc_auc": 0.7377962335370186
+  "overfit_gap_pr_auc": 0.0466976909818545,
+  "train_pr_auc": 0.46360376018791793,
+  "val_pr_auc": 0.42757130755209,
+  "test_pr_auc": 0.41690606920606343,
+  "overfit_gap_roc_auc": 0.05383340550062832,
+  "train_roc_auc": 0.7915720252248706,
+  "val_roc_auc": 0.7459743196679751,
+  "test_roc_auc": 0.7377386197242423
  },
  "adaboost": {
   "overfit_gap_pr_auc": -0.06872206975561895,
@@ -60,33 +60,33 @@
   "test_roc_auc": 0.7410579533109095
  },
  "xgboost": {
-  "overfit_gap_pr_auc": -0.04900163998273205,
-  "train_pr_auc": 0.37774558259343505,
-  "val_pr_auc": 0.4395860431016564,
-  "test_pr_auc": 0.4267472225761671,
-  "overfit_gap_roc_auc": -0.0058926742235897445,
-  "train_roc_auc": 0.7376857324166953,
-  "val_roc_auc": 0.7513650320690037,
-  "test_roc_auc": 0.7435784066402851
+  "overfit_gap_pr_auc": -0.0478406288167727,
+  "train_pr_auc": 0.3793535720354551,
+  "val_pr_auc": 0.43881500282015834,
+  "test_pr_auc": 0.4271942008522278,
+  "overfit_gap_roc_auc": -0.004437665363842491,
+  "train_roc_auc": 0.7389112987499931,
+  "val_roc_auc": 0.7512883749696483,
+  "test_roc_auc": 0.7433489641138356
  },
  "lightgbm": {
-  "overfit_gap_pr_auc": -0.029993891831209873,
-  "train_pr_auc": 0.396216632498638,
-  "val_pr_auc": 0.439681703921437,
-  "test_pr_auc": 0.42621052432984785,
-  "overfit_gap_roc_auc": 0.011703480381345388,
-  "train_roc_auc": 0.7552910402562518,
-  "val_roc_auc": 0.7519720816624199,
-  "test_roc_auc": 0.7435875598749064
+  "overfit_gap_pr_auc": -0.022541784587311542,
+  "train_pr_auc": 0.40337709553988615,
+  "val_pr_auc": 0.43952891222759255,
+  "test_pr_auc": 0.4259188801271977,
+  "overfit_gap_roc_auc": 0.017085855436743902,
+  "train_roc_auc": 0.7607153520228692,
+  "val_roc_auc": 0.7519087994583398,
+  "test_roc_auc": 0.7436294965861253
  },
  "catboost": {
-  "overfit_gap_pr_auc": -0.04563721175399027,
-  "train_pr_auc": 0.38230830016409,
-  "val_pr_auc": 0.43972676628018115,
-  "test_pr_auc": 0.4279455119180803,
-  "overfit_gap_roc_auc": -0.0011002057675466581,
-  "train_roc_auc": 0.7425084293100659,
-  "val_roc_auc": 0.7518301830769942,
-  "test_roc_auc": 0.7436086350776125
+  "overfit_gap_pr_auc": -0.015208520430545325,
+  "train_pr_auc": 0.41349496853293566,
+  "val_pr_auc": 0.44030644695413046,
+  "test_pr_auc": 0.428703488963481,
+  "overfit_gap_roc_auc": 0.01898130134589049,
+  "train_roc_auc": 0.7629794637740356,
+  "val_roc_auc": 0.752253639216172,
+  "test_roc_auc": 0.7439981624281451
  }
 }
