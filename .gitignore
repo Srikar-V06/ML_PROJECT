@@ -1,5 +1,7 @@
 data/
 *.joblib
+!artifacts/models/preprocessor.joblib
+!artifacts/models/*_calibrated.joblib
 *.pkl
 *.csv
 *.csv.gz
