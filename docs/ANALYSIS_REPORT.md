@@ -22,10 +22,27 @@ The controlled studies use seed 42 to stratify within the original train and tes
 | AdaBoost | 0.736506 | 0.417245 | 0.447273 | 0.221958 | 0.382109 | 0.539234 | 0.517922 |
 | Random forest | 0.737796 | 0.416877 | 0.451771 | 0.187934 | 0.381197 | 0.554415 | 0.508364 |
 | Decision tree | 0.724594 | 0.389380 | 0.443653 | 0.205496 | 0.350291 | 0.604867 | 0.513887 |
+| Baseline (Majority / Prior) | 0.500000 | 0.199089 | 0.000000 | 0.159946 | 0.000000 | 0.000000 | 0.500000 |
+
+### Lift over the majority / prior reference
+
+The prior is the training default fraction. At threshold 0.5 it predicts fully paid for every loan, achieving 80.09% accuracy while detecting zero defaults. Higher accuracy alone can therefore reward a model that misses every default. Positive Brier gain means lower squared probability error than the constant prior.
+
+| ML model | Δ ROC-AUC | Δ PR-AUC | PR-AUC multiple | Δ F1 | Brier gain |
+| --- | --- | --- | --- | --- | --- |
+| CatBoost | 0.243609 | 0.228857 | 2.149520 | 0.454685 | -0.041314 |
+| XGBoost | 0.243578 | 0.227658 | 2.143501 | 0.456176 | -0.040425 |
+| LightGBM | 0.243588 | 0.227122 | 2.140805 | 0.454031 | -0.039976 |
+| Gradient boosting | 0.241058 | 0.224740 | 2.128841 | 0.450548 | -0.038508 |
+| Logistic regression | 0.237674 | 0.220343 | 2.106758 | 0.446378 | -0.044817 |
+| PCA + LR | 0.237042 | 0.220267 | 2.106373 | 0.447076 | -0.041539 |
+| AdaBoost | 0.236506 | 0.218156 | 2.095771 | 0.447273 | -0.062012 |
+| Random forest | 0.237796 | 0.217788 | 2.093922 | 0.451771 | -0.027988 |
+| Decision tree | 0.224594 | 0.190291 | 1.955812 | 0.443653 | -0.045550 |
 
 CatBoost leads average precision at 0.427946, or 2.15 times the no-skill baseline of 0.199089. Its validation-selected threshold gives precision 0.3747 at recall 0.5782. CatBoost leads ROC-AUC at 0.743609. Average precision emphasizes how many flagged loans actually default as recall increases, which distinguishes the leaders when defaults are only 19.91% of loans.
 Compared with XGBoost, CatBoost's largest contribution to its net average-precision advantage comes from the 0%–25% recall interval. Integrating the empirical precision steps over that interval gives a difference of +0.000832, within an overall difference of +0.001198.
-Random forest has the lowest Brier score (0.187934). Class weighting affects the probability scale. The reliability plot compares observed defaults with mean predictions in each occupied bin. The leaderboard describes this held-out vintage and provides no uncertainty interval for small gaps.
+Baseline (Majority / Prior) has the lowest Brier score (0.159946). Class weighting affects the probability scale. The reliability plot compares observed defaults with mean predictions in each occupied bin. The leaderboard describes this held-out vintage and provides no uncertainty interval for small gaps.
 
 ## Feature contributions
 
@@ -118,6 +135,7 @@ Full-split timings are wall-clock measurements on this machine. Single-row laten
 | XGBoost | 16.573120 | 0.536380 | 4.104260 | 0.217028 |
 | LightGBM | 9.056259 | 0.153115 | 12.935270 | 0.629656 |
 | CatBoost | 11.899762 | 0.878658 | 3.031210 | 0.229344 |
+| Baseline (Majority / Prior) | 0.011569 | 0.014227 | 0.041890 | 0.000422 |
 
 | Cost minimized | ROC-AUC frontier | PR-AUC frontier |
 | --- | --- | --- |

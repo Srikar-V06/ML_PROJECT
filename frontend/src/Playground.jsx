@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Panel, Select, Bars, names, pct } from "./charts";
+import { Panel, Select, Bars, allNames as names, pct } from "./charts";
 import { SlidersHorizontal } from "lucide-react";
 function Field({ spec: s, value, edit }) {
   const props = {
@@ -147,7 +147,7 @@ export default function Playground({ schema, presets }) {
                 label="Prediction model"
                 value={model}
                 onChange={setModel}
-                options={{ all: "Compare all 9 models", ...names }}
+                options={{ all: "Compare all · 9 ML + prior", ...names }}
               />
             }
           >
@@ -204,7 +204,7 @@ export default function Playground({ schema, presets }) {
                         </div>
                       ))
                     ) : (
-                      <p>No change from the training defaults.</p>
+                      <p>{r.is_baseline ? "The training prior is constant for every applicant." : "No change from the training defaults."}</p>
                     )}
                     <details>
                       <summary>
@@ -235,7 +235,8 @@ export default function Playground({ schema, presets }) {
                 <h3>{title}</h3>
                 <Bars
                   data={Object.entries(results).map(([k, r]) => ({
-                    name: names[k],
+                    name: r.is_baseline ? "Reference floor (prior)" : names[k],
+                    is_baseline:r.is_baseline,
                     value:
                       r[field] * (field === "default_probability" ? 100 : 1),
                   }))}

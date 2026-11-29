@@ -1,6 +1,6 @@
 # Credit Atlas
 
-Credit Atlas is a local research dashboard for a Lending Club loan-default benchmark. It compares nine classifiers on the same chronological cohort and scores editable loan profiles through the saved training transformer.
+Credit Atlas is a local research dashboard for a Lending Club loan-default benchmark. It compares nine ML classifiers and one non-ML majority/prior reference on the same chronological cohort and scores editable loan profiles through the saved training transformer.
 
 ## Dataset and model scope
 
@@ -12,7 +12,9 @@ The Parquet sample contains **300,000 loans** (course minimum 100,000). Of 99 ra
 | Validation | 45,000 | 9,089 | Select configurations, boosting rounds and F1 thresholds |
 | Test | 45,000 | 8,959 | Evaluate ranking, calibration and classifications |
 
-The nine model keys are `logistic_regression`, `pca_logistic_regression`, `decision_tree`, `random_forest`, `adaboost`, `gradient_boosting`, `xgboost`, `lightgbm` and `catboost`. [Dataset constraints](docs/DATASET_CONSTRAINTS.md) · [Tuned leaderboard and generalization report](docs/ANALYSIS_REPORT.md)
+The non-ML reference `dummy_baseline` fits an unweighted `DummyClassifier(strategy="prior")` on the same 210,000 training labels. Run `python src/models/train_dummy_baseline.py` individually. Its fixed 0.5 threshold predicts fully paid for every test loan. It appears in the leaderboard, efficiency views and playground. Only the nine ML models enter tuning, feature studies and Pareto selection.
+
+The nine ML model keys are `logistic_regression`, `pca_logistic_regression`, `decision_tree`, `random_forest`, `adaboost`, `gradient_boosting`, `xgboost`, `lightgbm` and `catboost`. [Dataset constraints](docs/DATASET_CONSTRAINTS.md) · [Tuned leaderboard and generalization report](docs/ANALYSIS_REPORT.md)
 
 ## Reproduce the artifacts
 
@@ -35,9 +37,9 @@ To retrain one model after preprocessing, run `python src/models/train_<model>.p
 python src/models/train_lightgbm.py
 ```
 
-Each training script selects its configuration by validation average precision, refits on all 210,000 training loans, and fixes the decision threshold before opening the test arrays. Random forest, AdaBoost and gradient boosting search on a seed-42 stratified 60,000-loan subset. The three external boosters use validation early stopping. Restart FastAPI after regenerating the artifacts so its in-memory models and reports match.
+Each ML training script selects its configuration by validation average precision, refits on all 210,000 training loans, and fixes the decision threshold before opening the test arrays. Random forest, AdaBoost and gradient boosting search on a seed-42 stratified 60,000-loan subset. The three external boosters use validation early stopping. Restart FastAPI after regenerating the artifacts so its in-memory models and reports match.
 
-The sequential runner writes the current leaderboard to `model_comparison.json` and the local `tuned_model_comparison.csv`. The pre-tuning snapshot and historical `model_comparison.csv` preserve the original benchmark. The Model Comparison tab and `GET /api/tuning` expose candidate validation scores, final-fit versus search time, and train/validation/test gaps. [Baseline snapshot](artifacts/metrics/baseline_model_comparison.json) · [Tuning summary](artifacts/metrics/tuning_summary.json)
+The sequential runner writes the current leaderboard to `model_comparison.json` and the local `model_comparison.csv`. Both contain all ten entries. The pre-tuning JSON snapshot preserves the original nine-model benchmark. Run `python src/run_all_models.py --aggregate-only` to merge existing metrics. If only the reference changed, use `python src/analysis.py --reuse-studies` to regenerate figures and the report from the saved ML studies. The Model Comparison tab and `GET /api/tuning` expose candidate validation scores, final-fit versus search time, and train/validation/test gaps. [Baseline snapshot](artifacts/metrics/baseline_model_comparison.json) · [Tuning summary](artifacts/metrics/tuning_summary.json)
 
 The analysis script refreshes the matched 70,000/30,000 ablations and Top-K studies, full-split PCA sweep, permutation experiments and tuning figures.
 

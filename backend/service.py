@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from fastapi import HTTPException
 
-from src.models.common import DATA, KEYS, METRICS, MODELS, ROOT
+from src.models.common import ALL_KEYS, BASELINE, DATA, METRICS, MODELS, ROOT
 
 ART = ROOT / "artifacts"
 PRESET_NAMES = ("Low-Risk Prime Applicant", "Moderate-Risk Applicant",
@@ -32,12 +32,15 @@ def score(model, X):
 class Observatory:
     def __init__(self):
         self.pre = joblib.load(MODELS / "preprocessor.joblib")
-        self.models = {k:joblib.load(MODELS / f"{k}.joblib") for k in KEYS}
+        self.models = {k:joblib.load(MODELS / f"{k}.joblib") for k in ALL_KEYS}
         self.audit = read(METRICS / "preprocessing_summary.json")
         self.tuning = read(METRICS / "tuning_summary.json")
         visuals = read(ART / "analysis/prediction_visuals.json")
         efficiency = read(ART / "analysis/efficiency_analysis.json")
         self.metrics = {k:{**v, "efficiency":efficiency["models"][k]} for k,v in visuals["models"].items()}
+        ref = read(METRICS / f"{BASELINE}.json")
+        self.tuning = {k:{**v, "is_baseline":False} for k,v in self.tuning.items()}
+        self.tuning[BASELINE] = {"is_baseline":True, "tuning_status":ref["tuning_status"]}
         studies = read(ART / "analysis/ablation_studies.json")
         report = (ROOT / "docs/ANALYSIS_REPORT.md").read_text(encoding="utf-8")
         insights = [line.replace("**","") for line in report.splitlines()
@@ -131,11 +134,11 @@ class Observatory:
             start=perf_counter()
             prob=float(score(model,X[:1])[0])
             latency=(perf_counter()-start)*1000
-            effects=prob-score(model,X[1:]) if changed else []
+            effects=prob-score(model,X[1:]) if changed and k!=BASELINE else []
             drivers=sorted(({"feature":c,"delta_probability":float(d)} for c,d in zip(changed,effects)
                             if abs(d)>1e-8),key=lambda v:abs(v["delta_probability"]),reverse=True)[:5]
             threshold=self.metrics[k]["metrics"]["tuned"]["threshold"]
-            result[k]=dict(default_probability=prob,prediction=int(prob>=threshold),threshold=threshold,
+            result[k]=dict(is_baseline=k==BASELINE, default_probability=prob,prediction=int(prob>=threshold),threshold=threshold,
                            risk_tier="High" if prob>=threshold else "Low" if prob<threshold/2 else "Medium",
-                           inference_ms=latency,missing_flags_triggered=flags,top_drivers=drivers)
+                           inference_ms=latency,missing_flags_triggered=[] if k==BASELINE else flags,top_drivers=drivers)
         return result

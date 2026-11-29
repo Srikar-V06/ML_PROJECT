@@ -7,6 +7,8 @@ import {
   Bars,
   Frontier,
   names,
+  allNames,
+  baselineKey,
   keys,
   color,
   pct,
@@ -47,7 +49,9 @@ export function Comparison({ data, base }) {
   const [sort, setSort] = useState(["roc_auc", -1]),
     [active, setActive] = useState(keys),
     [model, setModel] = useState("xgboost");
-  const rows = keys
+  const leader = keys.reduce((a,b)=>data[a].metrics.tuned.pr_auc >= data[b].metrics.tuned.pr_auc ? a : b);
+  const floor = data[baselineKey].metrics.tuned;
+  const rows = Object.keys(allNames)
     .slice()
     .sort(
       (a, b) =>
@@ -58,7 +62,7 @@ export function Comparison({ data, base }) {
     Object.keys(measures).map((m) => [
       m,
       Math[m === "log_loss" || m === "brier_score" ? "min" : "max"](
-        ...keys.map((k) => data[k].metrics.tuned[m]),
+        ...rows.map((k) => data[k].metrics.tuned[m]),
       ),
     ]),
   );
@@ -96,10 +100,10 @@ export function Comparison({ data, base }) {
             </thead>
             <tbody>
               {rows.map((k) => (
-                <tr key={k}>
+                <tr key={k} className={data[k].is_baseline ? "prior-row" : undefined}>
                   <td>
                     <i className="dot" style={{ background: color(k) }} />
-                    {names[k]}
+                    {allNames[k]} {data[k].is_baseline && <span className="prior-badge">Non-ML Baseline</span>}
                   </td>
                   {Object.keys(measures).map((f) => (
                     <td
@@ -117,6 +121,9 @@ export function Comparison({ data, base }) {
           </table>
         </div>
       </Panel>
+      <p className="note"><b>Lift vs. Baseline · {names[leader]}</b>{" · "}
+        +{(data[leader].metrics.tuned.roc_auc-floor.roc_auc).toFixed(6)} ROC-AUC ·
+        {" "}{(data[leader].metrics.tuned.pr_auc/floor.pr_auc).toFixed(2)}× PR-AUC</p>
       <Tuning />
       <Panel title="Discrimination curves">
         <Pills
@@ -139,11 +146,11 @@ export function Comparison({ data, base }) {
               unit
               xLabel={xl}
               yLabel={yl}
-              baseline={key === "pr" ? base : null}
+
               series={active.map((k) => ({
                 id: k,
                 points: data[k][key][x].map((v, i) => [v, data[k][key][y][i]]),
-              }))}
+              })).concat([{id:baselineKey,color:"#687780",points:key==="pr"?[[0,base],[1,base]]:[[0,0],[1,1]]}])}
             />
           ))}
         </div>
@@ -155,7 +162,7 @@ export function Comparison({ data, base }) {
             label="Diagnostic model"
             value={model}
             onChange={setModel}
-            options={names}
+            options={allNames}
           />
         }
       >
@@ -358,7 +365,7 @@ export function Efficiency({ a }) {
     [y, setY] = useState("roc_auc"),
     [complex, setComplex] = useState("trees");
   const { models, pareto } = a.efficiency,
-    rows = keys.map((k) => ({ name: names[k], ...models[k] }));
+    rows = Object.keys(models).map((k) => ({ name: k===baselineKey?"Reference floor":names[k], ...models[k] }));
   const comp = {
     trees: "Trees",
     lr_parameters: "LR parameters",
@@ -396,7 +403,7 @@ export function Efficiency({ a }) {
           yLabel={measures[y]}
         />
         <p className="note">
-          Pareto frontier · {pareto[x][y].map((k) => names[k]).join(" · ")}
+          Hollow dashed marker: prior reference floor. ML Pareto frontier · {pareto[x][y].map((k) => names[k]).join(" · ")}
         </p>
       </Panel>
       <div className="two">

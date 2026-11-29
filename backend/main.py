@@ -34,7 +34,7 @@ def health():
     s = app.state.service
     return {"preprocessor_loaded": True,"raw_schema_count":len(s.fields),
             "raw_feature_count":s.audit["raw_feature_count"],"processed_feature_count":len(s.pre.names_),
-            "models":list(s.models)}
+            "models":list(s.models), "ml_model_count":len(s.models)-1, "reference_model":"dummy_baseline"}
 
 
 @app.get("/api/overview")

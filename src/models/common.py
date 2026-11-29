@@ -19,7 +19,14 @@ KEYS = ("logistic_regression", "pca_logistic_regression", "decision_tree", "rand
         "adaboost", "gradient_boosting", "xgboost", "lightgbm", "catboost")
 
 
+BASELINE = "dummy_baseline"
+BASELINE_NAME = "Baseline (Majority / Prior)"
+ALL_KEYS = (BASELINE, *KEYS)
+
+
 def complexity(key, model):
+    if key == BASELINE:
+        return "0 learned feature weights (prior probability constant)"
     if key in ("pca_logistic_regression", "logistic_regression"):
         lr = model if key == "logistic_regression" else model.named_steps["lr"]
         result = {"lr_parameters": lr.coef_.size + lr.intercept_.size}
@@ -47,7 +54,10 @@ def benchmark(key, build, configs):
     X, y = split("train")
     Xv, yv = split("val")
     with threadpool_limits(limits=4), joblib.parallel_config(backend="threading"):
-        tuning = select(key, build, meta, configs, X, y, Xv, yv)
+        reference = key == BASELINE
+        tuning = (dict(best_params={}, tuning_trials=[], tuning_time_sec=0.0,
+                       tuning_status="N/A - Non-ML Reference Baseline") if reference else
+                  select(key, build, meta, configs, X, y, Xv, yv))
         model = build(meta).set_params(**tuning["best_params"])
         kwargs = fit_weights(key, y)
         start = perf_counter()
@@ -56,10 +66,13 @@ def benchmark(key, build, configs):
         def predict(rows):
             return probabilities(model, rows)
         val_prob = predict(Xv)
-        vp, vr, vt = precision_recall_curve(yv, val_prob)
-        vf = 2 * vp[:-1] * vr[:-1] / np.maximum(vp[:-1] + vr[:-1], 1e-15)
-        best = int(np.argmax(vf))
-        threshold = float(vt[best])
+        if reference:
+            threshold = .5
+        else:
+            vp, vr, vt = precision_recall_curve(yv, val_prob)
+            vf = 2 * vp[:-1] * vr[:-1] / np.maximum(vp[:-1] + vr[:-1], 1e-15)
+            best = int(np.argmax(vf))
+            threshold = float(vt[best])
         train_prob = predict(X)
         Xt, yt = split("test")
         prob = predict(Xt)
@@ -96,9 +109,9 @@ def benchmark(key, build, configs):
     for metric in ("roc_auc", "pr_auc"):
         diagnostics["overfit_gap_"+metric] = diagnostics["train_"+metric]-diagnostics["test_"+metric]
     result = dict(**tuning, **diagnostics, final_train_time_sec=train_sec,
-                  model_key=key, metrics=metrics, confusion_matrix=matrices,
-                  validation=dict(f1=float(vf[best]), pr_auc=average_precision_score(yv, val_prob),
-                                  rule="Maximum validation F1; lowest threshold on ties. PR-AUC is average precision and is threshold-independent."),
+                  model_key=key, is_baseline=reference, metrics=metrics, confusion_matrix=matrices,
+                  validation=dict(f1=f1_score(yv, val_prob >= threshold), pr_auc=average_precision_score(yv, val_prob),
+                                  rule="Fixed majority threshold 0.5" if reference else "Maximum validation F1; lowest threshold on ties. PR-AUC is average precision and is threshold-independent."),
                   roc_curve=dict(fpr=fpr.tolist(), tpr=tpr.tolist(),
                                  thresholds=[float(t) if np.isfinite(t) else None for t in rt]),
                   pr_curve=dict(precision=precision.tolist(), recall=recall.tolist(), thresholds=pt.tolist()),

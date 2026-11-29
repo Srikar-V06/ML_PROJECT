@@ -28,6 +28,8 @@ export const names = {
   catboost: "CatBoost",
 };
 export const keys = Object.keys(names);
+export const baselineKey = "dummy_baseline";
+export const allNames = {...names, [baselineKey]: "Baseline (Majority / Prior)"};
 export const palette = [
   "#146e80",
   "#b86b32",
@@ -108,7 +110,8 @@ export function Lines({ series, xLabel, yLabel, baseline, unit = false }) {
             <Line
               key={s.id}
               dataKey={s.id}
-              name={names[s.id] || s.id}
+              name={allNames[s.id] || s.id}
+              strokeDasharray={s.id === baselineKey ? "6 4" : undefined}
               stroke={s.color || color(s.id)}
               connectNulls
               dot={data.length < 20}
@@ -157,16 +160,20 @@ export function Bars({ data, fields, height = 280 }) {
             radius={[0, 3, 3, 0]}
             maxBarSize={14}
             isAnimationActive={false}
-          />
+          >
+            {data.some(row=>row.is_baseline) && data.map(row=><Cell key={row.name}
+              fill={row.is_baseline ? "#c7d1d4" : palette[i]} stroke={row.is_baseline ? "#516570" : undefined}
+              strokeDasharray={row.is_baseline ? "3 2" : undefined}/>)}
+          </Bar>
         ))}
       </BarChart>
     </ResponsiveContainer>
   );
 }
 export function Frontier({ models, front, x, y, xLabel, yLabel }) {
-  const data = keys.map((k) => ({
+  const data = Object.keys(models).map((k) => ({
     ...models[k],
-    name: names[k],
+    name: allNames[k],
     front: front.includes(k),
   }));
   return (
@@ -205,7 +212,7 @@ export function Frontier({ models, front, x, y, xLabel, yLabel }) {
           />
           <Scatter data={data} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.name} fill={d.front ? "#097965" : "#acb7bb"} />
+              <Cell key={d.name} strokeDasharray={d.is_baseline ? "2 2" : undefined} stroke={d.is_baseline ? "#38474f" : undefined} fill={d.is_baseline ? "white" : d.front ? "#097965" : "#acb7bb"} />
             ))}
           </Scatter>
         </ScatterChart>

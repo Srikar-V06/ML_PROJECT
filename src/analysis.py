@@ -212,21 +212,27 @@ def importance_study(models, reports, names):
     return dict(native=native, permutation=permutation, repeats=5, rows=len(ix), defaults=int(yt[ix].sum()), seed=SEED)
 
 
-def run():
+def run(reuse_studies=False):
     OUT.mkdir(parents=True,exist_ok=True)
     pre = joblib.load(MODELS/"preprocessor.joblib")
     models = {k:joblib.load(MODELS/f"{k}.joblib") for k in KEYS}
     check_cohort(pre)
-    reports = {k:json.loads((METRICS/f"{k}.json").read_text()) for k in KEYS}
-    with threadpool_limits(limits=4), joblib.parallel_config(backend="threading"):
-        result = benchmark(models,pre)
-        result["full_groups"] = groups(pre)
-        result["pca"] = pca_study(models,reports)
-        result["importance"] = importance_study(models,reports,pre.names_)
-    save("ablation_studies.json",result)
+    reports = {k:json.loads((METRICS/f"{k}.json").read_text()) for k in (*KEYS, "dummy_baseline")}
+    if reuse_studies:
+        result = json.loads((OUT/"ablation_studies.json").read_text())
+    else:
+        with threadpool_limits(limits=4), joblib.parallel_config(backend="threading"):
+            result = benchmark(models,pre)
+            result["full_groups"] = groups(pre)
+            result["pca"] = pca_study(models,reports)
+            result["importance"] = importance_study(models,reports,pre.names_)
+        save("ablation_studies.json",result)
     from analysis_figures import render
     render(reports,result,split("test")[1],OUT,ROOT)
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reuse-studies", action="store_true", help="Render existing ML studies when the nine fitted classifiers are unchanged")
+    run(parser.parse_args().reuse_studies)

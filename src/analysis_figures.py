@@ -10,8 +10,11 @@ import numpy as np
 LABEL = dict(logistic_regression="Logistic regression", pca_logistic_regression="PCA + LR",
              decision_tree="Decision tree", random_forest="Random forest", adaboost="AdaBoost",
              gradient_boosting="Gradient boosting", xgboost="XGBoost", lightgbm="LightGBM", catboost="CatBoost")
+from src.models.common import BASELINE, BASELINE_NAME
+DISPLAY = {**LABEL, BASELINE: BASELINE_NAME}
 SHORT = ["LR","PCA + LR","DT","RF","Ada","GB","XGB","LGBM","Cat"]
 COLORS = dict(zip(LABEL, ["#355a88","#925b91","#ba6024","#138675","#845b3e","#6c7831","#336cac","#a04765","#202c3a"]))
+COLORS[BASELINE] = "#62696e"
 STYLES = ["-","--","-.",":","--","-.",":","--","-"]
 GROUP_LABEL = {"Loan Terms":"Loan terms","Borrower Financials & DTI":"Financials\n& DTI",
                "Credit History & Bureau":"Bureau","Borrower Profile & Purpose":"Profile\n& purpose",
@@ -43,7 +46,7 @@ def predictions(reports,y,out):
         density = {name:np.histogram(prob[y==k],bins=edges,density=True)[0].tolist()
                    for k,name in enumerate(("non_default","default"))}
         cm = np.array(r["confusion_matrix"]["tuned"])
-        payload["models"][key] = dict(metrics=r["metrics"],roc=thin_curve(r["roc_curve"],"roc"),
+        payload["models"][key] = dict(is_baseline=r["is_baseline"],metrics=r["metrics"],roc=thin_curve(r["roc_curve"],"roc"),
                                       pr=thin_curve(r["pr_curve"],"pr"),calibration=r["calibration_curve"],
                                       density=density,confusion_counts=cm.tolist(),
                                       confusion_row_fractions=(cm/cm.sum(1,keepdims=True)).tolist())
@@ -54,38 +57,41 @@ def predictions(reports,y,out):
             ("pr","recall","precision","pr_auc","02_pr_curves_all_models")]:
         fig,ax=plt.subplots(figsize=(9,5),layout="constrained")
         for i,(key,r) in enumerate(reports.items()):
+            if key == BASELINE:
+                score=r["metrics"]["tuned"][metric]
+                ax.plot([0,1], [score,score] if kind=="pr" else [0,1],"--",color=COLORS[key],
+                        label=f"{BASELINE_NAME}   {score:.6f}")
+                continue
             curve=r[kind+"_curve"]
             ax.plot(curve[x],curve[yname],STYLES[i],color=COLORS[key],lw=1.25,
                     label=f"{LABEL[key]}   {r['metrics']['tuned'][metric]:.6f}",alpha=.9)
         if kind=="pr":
-            ax.axhline(payload["default_rate"],color=".45",lw=1,ls=":",label=f"No skill   {y.mean():.6f}")
             ax.set(xlabel="Recall",ylabel="Precision")
         else:
-            ax.plot([0,1],[0,1],color=".6",ls=":",lw=1,label="Chance")
             ax.set(xlabel="False positive rate",ylabel="True positive rate")
         ax.set(xlim=(0,1),ylim=(0,1)); ax.legend(loc="center left",bbox_to_anchor=(1,.5),frameon=False)
         publish(fig,out,filename,"Receiver operating characteristic" if kind=="roc" else "Precision–recall on the held-out loans")
-    fig,axes=plt.subplots(3,3,figsize=(10,9),layout="constrained")
+    fig,axes=plt.subplots(5,2,figsize=(10,13),layout="constrained")
     for ax,(k,m) in zip(axes.flat,payload["models"].items()):
         pct=np.array(m["confusion_row_fractions"])
         ax.imshow(pct,vmin=0,vmax=1,cmap="Blues",aspect="auto")
         for (i,j),v in np.ndenumerate(pct):
             ax.text(j,i,f"{m['confusion_counts'][i][j]:,}\n{v:.1%}",ha="center",va="center",
                     color="white" if v>.6 else "#142332")
-        ax.set(xticks=[0,1],yticks=[0,1],title=LABEL[k],xlabel="Predicted class",ylabel="Actual class")
-    publish(fig,out,"03_confusion_matrices_grid","Test classifications at validation-selected thresholds")
+        ax.set(xticks=[0,1],yticks=[0,1],title=DISPLAY[k],xlabel="Predicted class",ylabel="Actual class")
+    publish(fig,out,"03_confusion_matrices_grid","Held-out classifications · majority reference fixed at 0.5")
     fig=plt.figure(figsize=(15,8),layout="constrained")
-    grid=fig.add_gridspec(3,5)
+    grid=fig.add_gridspec(4,5)
     cal=fig.add_subplot(grid[:,3:])
     for i,(k,m) in enumerate(payload["models"].items()):
         ax=fig.add_subplot(grid[i//3,i%3])
         for c,color in (("non_default","#2a7285"),("default","#c25d2d")):
             ax.stairs(m["density"][c],edges,color=color,label=c.replace("_"," "),lw=1.3)
-        ax.set(title=LABEL[k],xlim=(0,1),xlabel="Predicted probability" if i>=6 else "",
+        ax.set(title=DISPLAY[k],xlim=(0,1),xlabel="Predicted probability" if i>=6 else "",
                ylabel="Density" if i%3==0 else "")
         if i==0: ax.legend(fontsize=7,frameon=False)
         c=m["calibration"]
-        cal.plot(c["prob_pred"],c["prob_true"],STYLES[i],color=COLORS[k],label=SHORT[i],lw=1.5)
+        cal.plot(c["prob_pred"],c["prob_true"],"D" if k==BASELINE else STYLES[i],color=COLORS[k],label="Prior" if k==BASELINE else SHORT[i],lw=1.5)
     cal.plot([0,1],[0,1],color=".5",ls=":",label="Ideal")
     cal.set(xlabel="Mean predicted probability",ylabel="Observed default fraction",title="Calibration by probability bin",
             xlim=(0,1),ylim=(0,1),aspect="equal")
@@ -136,6 +142,8 @@ def feature_figures(study,out):
                     marker=".",label=SHORT[i],color=COLORS[k])
         ax.set(xticks=range(5),xticklabels=["10","20","35","50","All"],xlabel="Ranked processed features",
                ylabel="ROC-AUC" if metric=="roc_auc" else "Average precision",title="Matched 100,000-loan benchmark")
+        floor=.5 if metric=="roc_auc" else study["test_defaults"]/study["test_rows"]
+        ax.axhline(floor,color=COLORS[BASELINE],ls="--",lw=1,label="Reference floor")
     axes[1,1].legend(fontsize=7,ncol=3,frameon=False)
     publish(fig,out,"07_dim_reduction_and_feature_selection","Dimensionality reduction and feature selection")
 
@@ -143,31 +151,35 @@ def feature_figures(study,out):
 def efficiency(reports,out):
     costs=("train_time_sec","single_inference_ms","model_size_mb")
     perf=("roc_auc","pr_auc")
-    models={k:{**{c:r[c] for c in (*costs,"batch_inference_ms_per_1k","complexity_summary")},
+    models={k:{"is_baseline":r["is_baseline"],**{c:r[c] for c in (*costs,"batch_inference_ms_per_1k","complexity_summary")},
                **{p:r["metrics"]["tuned"][p] for p in perf}} for k,r in reports.items()}
     fronts={}
     for c in costs:
         fronts[c]={}
         for p in perf:
-            fronts[c][p]=[k for k,a in models.items() if not any(
-                b[c]<=a[c] and b[p]>=a[p] and (b[c]<a[c] or b[p]>a[p]) for b in models.values())]
+            fronts[c][p]=[k for k,a in models.items() if k!=BASELINE and not any(
+                b[c]<=a[c] and b[p]>=a[p] and (b[c]<a[c] or b[p]>a[p]) for b in models.values() if not b["is_baseline"])]
     write_payload(out,"efficiency_analysis.json",dict(models=models,pareto=fronts,train_rows=210000,test_rows=45000))
     fig,axes=plt.subplots(2,2,figsize=(14,9),layout="constrained")
-    pos=np.arange(9)
+    pos=np.arange(len(models))
+    short=SHORT+["Reference floor"]
     for ax,c,label in ((axes[0,0],costs[0],"Training time (s)"),(axes[1,0],costs[2],"Serialized size (MB)")):
         ax.barh(pos,[m[c] for m in models.values()],color=list(COLORS.values()))
-        ax.set(yticks=pos,yticklabels=list(LABEL.values()),xlabel=label,xscale="log")
+        ax.set(yticks=pos,yticklabels=list(DISPLAY.values()),xlabel=label,xscale="log")
         ax.invert_yaxis()
     ax=axes[0,1]
     for c,symbol,label in ((costs[1],"o","One loan"),("batch_inference_ms_per_1k","s","1,000 loans")):
         ax.scatter([m[c] for m in models.values()],pos,marker=symbol,label=label)
-    ax.set(yticks=pos,yticklabels=SHORT,xscale="log",xlabel="Inference latency (ms)"); ax.invert_yaxis(); ax.legend(frameon=False)
+    ax.set(yticks=pos,yticklabels=short,xscale="log",xlabel="Inference latency (ms)"); ax.invert_yaxis(); ax.legend(frameon=False)
     ax=axes[1,1]; ax.axis("off")
     cells=[]
     for k,m in models.items():
         v=m["complexity_summary"]
+        if k==BASELINE:
+            cells.append(["0","—","0","—","—"])
+            continue
         cells.append([v.get(n,"—") for n in ("lr_parameters","pca_components","trees","max_depth","total_leaves")])
-    table=ax.table(cellText=cells,rowLabels=SHORT,colLabels=["LR params","PCs","Trees","Depth","Leaves"],loc="center",cellLoc="center",bbox=[.14,0,.85,.90])
+    table=ax.table(cellText=cells,rowLabels=short,colLabels=["LR params","PCs","Trees","Depth","Leaves"],loc="center",cellLoc="center",bbox=[.14,0,.85,.90])
     table.auto_set_font_size(False); table.set_fontsize(9); ax.set_title("Fitted model structure")
     publish(fig,out,"08_efficiency_comparisons","Efficiency on the full training and test splits")
     fig,axes=plt.subplots(2,3,figsize=(14,8),layout="constrained")
@@ -176,10 +188,10 @@ def efficiency(reports,out):
             ax=axes[i,j]; keys=sorted(fronts[c][p],key=lambda k:models[k][c])
             ax.plot([models[k][c] for k in keys],[models[k][p] for k in keys],lw=1,color=".45")
             for k,m in models.items():
-                ax.scatter(m[c],m[p],s=75 if k in keys else 36,color=COLORS[k],
+                ax.scatter(m[c],m[p],marker="X" if k==BASELINE else "o",s=75 if k in keys else 36,color=COLORS[k],
                            edgecolors="black" if k in keys else "none",zorder=3)
             ax.set(xscale="log",xlabel=lab,ylabel="ROC-AUC" if i==0 else "Average precision")
-    handles=[Line2D([],[],ls="",marker="o",color=COLORS[k],label=SHORT[i]) for i,k in enumerate(models)]
+    handles=[Line2D([],[],ls="",marker="X" if k==BASELINE else "o",color=COLORS[k],label=short[i]) for i,k in enumerate(models)]
     fig.legend(handles=handles,loc="outside lower center",ncol=9,frameon=False)
     publish(fig,out,"09_pareto_tradeoff_plots","Performance versus cost · outlined models form the Pareto frontier")
     return models, fronts

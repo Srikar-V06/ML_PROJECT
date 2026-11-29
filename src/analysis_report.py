@@ -1,7 +1,8 @@
 """Generate the course report using the same measured values as the figures."""
 import json
 import numpy as np
-from analysis_figures import LABEL
+from analysis_figures import DISPLAY as LABEL
+from src.models.common import BASELINE
 
 
 def table(headers, rows):
@@ -13,7 +14,7 @@ def table(headers, rows):
 def report(reports,study,eff,fronts,root):
     audit=json.loads((root/"artifacts/metrics/preprocessing_summary.json").read_text())
     scores={k:r["metrics"]["tuned"] for k,r in reports.items()}
-    ranked=sorted(scores,key=lambda k:scores[k]["pr_auc"],reverse=True)
+    ranked=sorted((k for k in scores if k!=BASELINE),key=lambda k:scores[k]["pr_auc"],reverse=True)
     lead=ranked[0]; s=scores[lead]; prevalence=audit["splits"]["test"]["positives"]/45000
     runner_up=ranked[1]
     bands=np.linspace(0,1,5)
@@ -44,7 +45,17 @@ def report(reports,study,eff,fronts,root):
            "The separate original validation set supplies thresholds for each refit and is outside the 100,000 benchmark rows.",
            "", "## Full-split leaderboard",""]
     lines+=table(["Model","ROC-AUC","PR-AUC","F1","Brier","Precision","Recall","Threshold"],
-                 [[LABEL[k],*[fn(scores[k][m]) for m in ("roc_auc","pr_auc","f1","brier_score","precision","recall","threshold")]] for k in ranked])
+                 [[LABEL[k],*[fn(scores[k][m]) for m in ("roc_auc","pr_auc","f1","brier_score","precision","recall","threshold")]] for k in [*ranked,BASELINE]])
+    reference=scores[BASELINE]
+    lines += ["### Lift over the majority / prior reference", "",
+              f"The prior is the training default fraction. At threshold 0.5 it predicts fully paid for every loan, "
+              f"achieving {reference['accuracy']:.2%} accuracy while detecting zero defaults. "
+              "Higher accuracy alone can therefore reward a model that misses every default. "
+              "Positive Brier gain means lower squared probability error than the constant prior.", ""]
+    lines+=table(["ML model","Δ ROC-AUC","Δ PR-AUC","PR-AUC multiple","Δ F1","Brier gain"],
+                 [[LABEL[k],fn(scores[k]["roc_auc"]-reference["roc_auc"]),fn(scores[k]["pr_auc"]-reference["pr_auc"]),
+                   fn(scores[k]["pr_auc"]/reference["pr_auc"]),fn(scores[k]["f1"]-reference["f1"]),
+                   fn(reference["brier_score"]-scores[k]["brier_score"])] for k in ranked])
     lines += [f"{LABEL[lead]} leads average precision at {s['pr_auc']:.6f}, or {s['pr_auc']/prevalence:.2f} times the no-skill baseline of {prevalence:.6f}. "
               f"Its validation-selected threshold gives precision {s['precision']:.4f} at recall {s['recall']:.4f}. "
               f"{LABEL[roc]} leads ROC-AUC at {scores[roc]['roc_auc']:.6f}. "
@@ -106,7 +117,7 @@ def report(reports,study,eff,fronts,root):
                  [[LABEL[k],*[fn(v[m]) for m in ("train_time_sec","single_inference_ms","batch_inference_ms_per_1k","model_size_mb")]] for k,v in eff.items()])
     lines+=table(["Cost minimized","ROC-AUC frontier","PR-AUC frontier"],
                  [[c,", ".join(LABEL[k] for k in v["roc_auc"]),", ".join(LABEL[k] for k in v["pr_auc"])] for c,v in fronts.items()])
-    candidates=[key for key in scores if s["pr_auc"]-scores[key]["pr_auc"] <= .005]
+    candidates=[key for key in ranked if s["pr_auc"]-scores[key]["pr_auc"] <= .005]
     k=min(candidates,key=lambda key:eff[key]["single_inference_ms"]); v=eff[k]
     lines += [f"**Production candidate: {LABEL[k]}.** Among models within 0.005 average precision of the leader, "
               f"it has the lowest measured single-row latency. Its average precision is {scores[k]['pr_auc']:.6f}, "

@@ -1,6 +1,7 @@
 {
  "models": {
   "logistic_regression": {
+   "is_baseline": false,
    "train_time_sec": 6.994887100008782,
    "single_inference_ms": 0.16316299996105954,
    "model_size_mb": 0.001122,
@@ -12,6 +13,7 @@
    "pr_auc": 0.41943213238557747
   },
   "pca_logistic_regression": {
+   "is_baseline": false,
    "train_time_sec": 1.643518100026995,
    "single_inference_ms": 0.17388800013577566,
    "model_size_mb": 0.03369,
@@ -25,6 +27,7 @@
    "pr_auc": 0.4193554273389393
   },
   "decision_tree": {
+   "is_baseline": false,
    "train_time_sec": 10.233947200002149,
    "single_inference_ms": 0.04446600010851398,
    "model_size_mb": 0.005087,
@@ -38,6 +41,7 @@
    "pr_auc": 0.38938035456004333
   },
   "random_forest": {
+   "is_baseline": false,
    "train_time_sec": 33.85256590001518,
    "single_inference_ms": 49.63338299974566,
    "model_size_mb": 23.842146,
@@ -51,6 +55,7 @@
    "pr_auc": 0.41687670337296234
   },
   "adaboost": {
+   "is_baseline": false,
    "train_time_sec": 328.3304809999536,
    "single_inference_ms": 11.666337999922689,
    "model_size_mb": 0.026937,
@@ -64,6 +69,7 @@
    "pr_auc": 0.41724479166615475
   },
   "gradient_boosting": {
+   "is_baseline": false,
    "train_time_sec": 716.6700253999443,
    "single_inference_ms": 0.21751100022811443,
    "model_size_mb": 0.110011,
@@ -77,6 +83,7 @@
    "pr_auc": 0.4238285046678538
   },
   "xgboost": {
+   "is_baseline": false,
    "train_time_sec": 16.573119799955748,
    "single_inference_ms": 0.5363795001176186,
    "model_size_mb": 0.217028,
@@ -88,6 +95,7 @@
    "pr_auc": 0.4267472225761671
   },
   "lightgbm": {
+   "is_baseline": false,
    "train_time_sec": 9.056258799973875,
    "single_inference_ms": 0.15311499999370426,
    "model_size_mb": 0.629656,
@@ -99,6 +107,7 @@
    "pr_auc": 0.42621052432984785
   },
   "catboost": {
+   "is_baseline": false,
    "train_time_sec": 11.899762100016233,
    "single_inference_ms": 0.8786580001469702,
    "model_size_mb": 0.229344,
@@ -109,6 +118,16 @@
    },
    "roc_auc": 0.7436086350776125,
    "pr_auc": 0.4279455119180803
+  },
+  "dummy_baseline": {
+   "is_baseline": true,
+   "train_time_sec": 0.011569099966436625,
+   "single_inference_ms": 0.014227499777916819,
+   "model_size_mb": 0.000422,
+   "batch_inference_ms_per_1k": 0.04188999882899225,
+   "complexity_summary": "0 learned feature weights (prior probability constant)",
+   "roc_auc": 0.5,
+   "pr_auc": 0.1990888888888889
   }
  },
  "pareto": {

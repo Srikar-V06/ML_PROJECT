@@ -142,7 +142,7 @@ function App() {
           <div className="status">
             <i />
             {data
-              ? "9 models loaded"
+              ? "9 ML models + prior"
               : error
                 ? "API unavailable"
                 : "Connecting"}

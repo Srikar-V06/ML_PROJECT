@@ -1,4 +1,6 @@
 @import "tailwindcss";
+.prior-row {background:#edf3f3;}
+.prior-badge {font-size:.72rem;background:#dbe8e7;color:#385b5b;border-radius:12px;padding:3px 7px;}
 .delta {
   border-radius: 4px;
   background: #eef0f1;

@@ -1,6 +1,34 @@
 [
   {
+    "model_key": "dummy_baseline",
+    "is_baseline": true,
+    "default_roc_auc": 0.5,
+    "default_pr_auc": 0.1990888888888889,
+    "default_log_loss": 0.500778275746811,
+    "default_brier_score": 0.15994569565381708,
+    "default_threshold": 0.5,
+    "default_f1": 0.0,
+    "default_precision": 0.0,
+    "default_recall": 0.0,
+    "default_accuracy": 0.8009111111111111,
+    "tuned_roc_auc": 0.5,
+    "tuned_pr_auc": 0.1990888888888889,
+    "tuned_log_loss": 0.500778275746811,
+    "tuned_brier_score": 0.15994569565381708,
+    "tuned_threshold": 0.5,
+    "tuned_f1": 0.0,
+    "tuned_precision": 0.0,
+    "tuned_recall": 0.0,
+    "tuned_accuracy": 0.8009111111111111,
+    "train_time_sec": 0.011569099966436625,
+    "single_inference_ms": 0.014227499777916819,
+    "batch_inference_ms_per_1k": 0.04188999882899225,
+    "model_size_mb": 0.000422,
+    "complexity_summary": "0 learned feature weights (prior probability constant)"
+  },
+  {
     "model_key": "logistic_regression",
+    "is_baseline": false,
     "default_roc_auc": 0.7376736737230152,
     "default_pr_auc": 0.41943213238557747,
     "default_log_loss": 0.5943279726392187,
@@ -29,6 +57,7 @@
   },
   {
     "model_key": "pca_logistic_regression",
+    "is_baseline": false,
     "default_roc_auc": 0.7370416514666348,
     "default_pr_auc": 0.4193554273389393,
     "default_log_loss": 0.5873110204136409,
@@ -59,6 +88,7 @@
   },
   {
     "model_key": "decision_tree",
+    "is_baseline": false,
     "default_roc_auc": 0.7245944447332757,
     "default_pr_auc": 0.38938035456004333,
     "default_log_loss": 0.5959883809612481,
@@ -89,6 +119,7 @@
   },
   {
     "model_key": "random_forest",
+    "is_baseline": false,
     "default_roc_auc": 0.7377962335370186,
     "default_pr_auc": 0.41687670337296234,
     "default_log_loss": 0.5573427803885525,
@@ -119,6 +150,7 @@
   },
   {
     "model_key": "adaboost",
+    "is_baseline": false,
     "default_roc_auc": 0.7365061105901085,
     "default_pr_auc": 0.41724479166615475,
     "default_log_loss": 0.6360194290796723,
@@ -149,6 +181,7 @@
   },
   {
     "model_key": "gradient_boosting",
+    "is_baseline": false,
     "default_roc_auc": 0.7410579533109095,
     "default_pr_auc": 0.4238285046678538,
     "default_log_loss": 0.5808301957812321,
@@ -179,6 +212,7 @@
   },
   {
     "model_key": "xgboost",
+    "is_baseline": false,
     "default_roc_auc": 0.7435784066402851,
     "default_pr_auc": 0.4267472225761671,
     "default_log_loss": 0.5832769617066443,
@@ -207,6 +241,7 @@
   },
   {
     "model_key": "lightgbm",
+    "is_baseline": false,
     "default_roc_auc": 0.7435875598749064,
     "default_pr_auc": 0.42621052432984785,
     "default_log_loss": 0.5814339650564966,
@@ -235,6 +270,7 @@
   },
   {
     "model_key": "catboost",
+    "is_baseline": false,
     "default_roc_auc": 0.7436086350776125,
     "default_pr_auc": 0.4279455119180803,
     "default_log_loss": 0.5853766682370519,
