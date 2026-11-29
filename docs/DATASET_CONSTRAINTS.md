@@ -84,12 +84,33 @@ Fit caps at the training 1st and 99th percentiles. Absolute pre-cap skew above 1
 | total_bc_limit | 0.0 | 95600.0 | 1923 | log1p |
 | total_il_high_credit_limit | 0.0 | 190342.48999999996 | 1855 | log1p |
 
+## Data Provenance, Leakage Audit & Sampling Representativeness
+
+### 1. Cohort Sampling Funnel (Raw LendingClub 2.26M -> 300k)
+- **Raw LendingClub accepted tape:** `2,260,668` loans (`151` raw columns), after removing `33` CSV footer rows.
+- **Maturity / censoring cutoff (`2016Q1`):** Restricted to origination vintages where `>= 90%` of 36-month loans have resolved to terminal outcomes (`Fully Paid`, `Charged Off`, `Default`), eliminating right-censoring bias where active/recent loans appear artificially safe.
+- **Borrower deduplication:** Linked `member_id` and kept distinct borrowers (`493,198` mature eligible loans) so repeated borrowers never straddle Train/Validation/Test.
+- **Stratified sampling (`300,000` rows):** Stratified across `issue_quarter × grade × target` using seeded sampling (`seed=42`). Representativeness verified against the `493,198` mature pool: overall default rate `0.183977` (sample) vs `0.183981` (population, `Δ = 4.21e-6`), and maximum continuous/categorical Population Stability Index `PSI = 1.81e-5` (well below the `0.01` governance threshold).
+
+### 2. Origin-Time Leakage Guard
+All predictors are frozen strictly at loan origination (`99` audited origination columns -> `69` varying in Train). Post-origination servicing, cashflow, and collection fields are excluded prior to modeling:
+
+| Leakage Category | Excluded Raw Columns | Why Excluded |
+|---|---|---|
+| Payment & Principal Recovery Cashflows | `total_pymnt`, `total_pymnt_inv`, `total_rec_prncp`, `total_rec_int`, `total_rec_late_fee`, `last_pymnt_d`, `last_pymnt_amnt`, `next_pymnt_d` | Cumulative repayments directly encode whether the loan charged off. |
+| Outstanding Balance & Collections | `out_prncp`, `out_prncp_inv`, `recoveries`, `collection_recovery_fee` | `recoveries > 0` occurs exclusively after default. |
+| Post-Origination Bureau Pulls | `last_credit_pull_d`, `last_fico_range_high`, `last_fico_range_low` | Reflects credit score deterioration after the loan is issued. |
+| Distress / Workout Programs | `hardship_*`, `settlement_*`, `debt_settlement_flag*` | Workout and settlement flags exist only after financial distress. |
+| Admin / Identifiers / Redundant | `id`, `member_id`, `url`, `zip_code`, `desc`, `title`, `issue_d`, `loan_status`, `policy_code`, `fico_range_high` | Identifier/split keys (`id`, `issue_d`, `member_id`), upper-bound FICO duplicate, or free-text/GEO metadata. |
+
+**Retention rationale (`grade`, `sub_grade`, `int_rate`, `installment`):** Assigned by LendingClub **prior to listing/funding** as part of the loan's origination underwriting offer and price quote; therefore valid origination-time features for post-pricing credit decisioning (ablation impact also evaluated separately).
+
 Per-column missing/default counts, before/after skewness, feature order and class weights appear in [the preprocessing audit](../artifacts/metrics/preprocessing_summary.json).
 
 ## Reproducing the benchmark
 
 From the repository root with Python 3.11 or later, install the requirements,
-place the supplied sample_with_member_id.csv under data/raw/, then run:
+place `sample_with_member_id.csv` under `data/raw/` (or `sample.parquet` + `audit.parquet` under `data/processed/p1p2_300k/`), then run:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -97,7 +118,4 @@ python src/preprocessing.py
 python src/run_all_models.py
 ```
 
-Each training script also runs individually. Each JSON report stores probabilities in frozen test row order.
-Use data/processed/id_test.npy to align them with loan IDs. Threshold selection maximizes validation F1,
-using the smallest threshold on ties. The reported PR-AUC uses average precision. It is threshold-independent.
-The null leading ROC threshold represents positive infinity. Model sizes use decimal MB.
+Each training script also runs individually. Full validation and test prediction arrays are stored locally under `data/processed/preds/` (keeping committed `artifacts/metrics/*.json` compact with `<= 200`-point downsampled curves). Threshold selection maximizes 5-fold cross-fitted Validation F1 on Platt-calibrated scores, while cost-sensitive lending thresholds (`t* = 1 / (1 + R)`) are reported in `artifacts/metrics/cost_analysis.json`. The reported PR-AUC uses average precision and is invariant to monotone Platt scaling.
