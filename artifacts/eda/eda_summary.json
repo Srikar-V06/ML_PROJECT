@@ -1,0 +1,36 @@
+{
+  "rows": 210000,
+  "split": "train",
+  "gallery": [
+    {
+      "id": "missingness_map",
+      "title": "Missingness Map",
+      "image_url": "/artifacts/eda/missingness_map.png",
+      "takeaway": "46 inputs are partly recorded and 29 are entirely missing in training. Among partly recorded inputs, mths_since_last_record has the highest missing rate (85.6%)."
+    },
+    {
+      "id": "numeric_distributions",
+      "title": "Numeric Distributions & Box Plots",
+      "image_url": "/artifacts/eda/numeric_distributions.png",
+      "takeaway": "The median loan is $12,000 at a median interest rate of 13.33%. The 99th percentile of annual income is $244,787, compared with a median of $63,000."
+    },
+    {
+      "id": "categorical_counts",
+      "title": "Categorical Counts",
+      "image_url": "/artifacts/eda/categorical_counts.png",
+      "takeaway": "Debt consolidation accounts for 124,702 loans (59.4%). B is the most common assigned grade."
+    },
+    {
+      "id": "target_balance",
+      "title": "Target Balance",
+      "image_url": "/artifacts/eda/target_balance.png",
+      "takeaway": "37,145 of 210,000 training loans defaulted (17.69%). The training split contains 4.65 fully paid loans per default."
+    },
+    {
+      "id": "correlation_signal",
+      "title": "Correlation & Target Signal",
+      "image_url": "/artifacts/eda/correlation_signal.png",
+      "takeaway": "int_rate has the strongest absolute Pearson correlation with default among varying numeric inputs (r = +0.236). Correlations use loans with both measurements present."
+    }
+  ]
+}
