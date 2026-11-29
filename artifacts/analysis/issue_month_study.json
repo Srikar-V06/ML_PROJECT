@@ -1,0 +1,157 @@
+{
+  "estimator": "catboost",
+  "parameters": {
+    "random_seed": 42,
+    "verbose": false,
+    "auto_class_weights": "Balanced",
+    "allow_writing_files": false,
+    "depth": 6,
+    "learning_rate": 0.08,
+    "l2_leaf_reg": 15,
+    "iterations": 279
+  },
+  "feature": "Elapsed calendar months since June 2007",
+  "method": "Fixed previously selected parameters and seed. Historical preprocessing fits only on eligible training rows. Term plus six months is a maturity proxy; actual label publication dates are unavailable. The frozen test was previously evaluated. Deltas are with date minus without date.",
+  "results": [
+    {
+      "period": "2013-01 to 2014-01 (end exclusive), all earlier originations",
+      "train_rows": 33823,
+      "evaluation_rows": 48955,
+      "no_date": {
+        "pr_auc": 0.2759638619949929,
+        "roc_auc": 0.6835512209447473,
+        "brier": 0.20613015369950963
+      },
+      "with_issue_month": {
+        "pr_auc": 0.27796802947835075,
+        "roc_auc": 0.6835904822549398,
+        "brier": 0.2065707674224697
+      },
+      "delta": {
+        "pr_auc": 0.002004167483357855,
+        "roc_auc": 3.926131019249546e-05,
+        "brier": 0.0004406137229600593
+      }
+    },
+    {
+      "period": "2013-01 to 2014-01 (end exclusive), term + 6 months elapsed",
+      "train_rows": 1292,
+      "evaluation_rows": 48955,
+      "no_date": {
+        "pr_auc": 0.19644880252114363,
+        "roc_auc": 0.5879622560013501,
+        "brier": 0.15903129732297855
+      },
+      "with_issue_month": {
+        "pr_auc": 0.18945942997787557,
+        "roc_auc": 0.5757621908147985,
+        "brier": 0.14668587707778225
+      },
+      "delta": {
+        "pr_auc": -0.006989372543268063,
+        "roc_auc": -0.01220006518655159,
+        "brier": -0.012345420245196304
+      }
+    },
+    {
+      "period": "2014-01 to 2015-01 (end exclusive), all earlier originations",
+      "train_rows": 82778,
+      "evaluation_rows": 80921,
+      "no_date": {
+        "pr_auc": 0.3525220293291557,
+        "roc_auc": 0.7130511905617731,
+        "brier": 0.20452202201568895
+      },
+      "with_issue_month": {
+        "pr_auc": 0.3522878409446764,
+        "roc_auc": 0.7142200397787346,
+        "brier": 0.20373579241114018
+      },
+      "delta": {
+        "pr_auc": -0.0002341883844793058,
+        "roc_auc": 0.0011688492169614761,
+        "brier": -0.0007862296045487716
+      }
+    },
+    {
+      "period": "2014-01 to 2015-01 (end exclusive), term + 6 months elapsed",
+      "train_rows": 3880,
+      "evaluation_rows": 80921,
+      "no_date": {
+        "pr_auc": 0.24584039633901594,
+        "roc_auc": 0.6110421622159282,
+        "brier": 0.16441805634378953
+      },
+      "with_issue_month": {
+        "pr_auc": 0.24656627927642033,
+        "roc_auc": 0.6106279177612857,
+        "brier": 0.16067579179259403
+      },
+      "delta": {
+        "pr_auc": 0.0007258829374043874,
+        "roc_auc": -0.0004142444546425539,
+        "brier": -0.003742264551195501
+      }
+    },
+    {
+      "period": "2015-01 to 2015-05 (end exclusive), all earlier originations",
+      "train_rows": 163699,
+      "evaluation_rows": 39387,
+      "no_date": {
+        "pr_auc": 0.40566987673904176,
+        "roc_auc": 0.7327285612386641,
+        "brier": 0.2085334279909722
+      },
+      "with_issue_month": {
+        "pr_auc": 0.4063169118924117,
+        "roc_auc": 0.732266739286109,
+        "brier": 0.22136793533671004
+      },
+      "delta": {
+        "pr_auc": 0.0006470351533699459,
+        "roc_auc": -0.0004618219525551748,
+        "brier": 0.01283450734573785
+      }
+    },
+    {
+      "period": "2015-01 to 2015-05 (end exclusive), term + 6 months elapsed",
+      "train_rows": 7558,
+      "evaluation_rows": 39387,
+      "no_date": {
+        "pr_auc": 0.27792104546742213,
+        "roc_auc": 0.6301613342779744,
+        "brier": 0.18456457523722544
+      },
+      "with_issue_month": {
+        "pr_auc": 0.2732917152566054,
+        "roc_auc": 0.6158141362059724,
+        "brier": 0.18670640135782252
+      },
+      "delta": {
+        "pr_auc": -0.00462933021081674,
+        "roc_auc": -0.014347198072002021,
+        "brier": 0.0021418261205970734
+      }
+    },
+    {
+      "period": "Frozen 45k test",
+      "train_rows": 210000,
+      "evaluation_rows": 45000,
+      "no_date": {
+        "pr_auc": 0.4279455119180803,
+        "roc_auc": 0.7436086350776125,
+        "brier": 0.20126000339187228
+      },
+      "with_issue_month": {
+        "pr_auc": 0.42748090887051077,
+        "roc_auc": 0.7438852080132883,
+        "brier": 0.2131949091627535
+      },
+      "delta": {
+        "pr_auc": -0.00046460304756951176,
+        "roc_auc": 0.00027657293567573404,
+        "brier": 0.011934905770881216
+      }
+    }
+  ]
+}
