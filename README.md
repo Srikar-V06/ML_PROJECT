@@ -7,7 +7,7 @@ Credit Atlas compares nine classifiers and a fixed training-prior baseline for L
 Use an activated Python 3.11+ environment and Node.js 22.12+. The repository ships the trained models, transformer, input schema, presets and results. For a demo, install dependencies and start FastAPI from the repository root.
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt "scikit-learn==1.7.2"
 python -m uvicorn backend.main:app --port 8000
 ```
 
