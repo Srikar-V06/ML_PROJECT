@@ -2,7 +2,7 @@
 import json
 import numpy as np
 from src.analysis_figures import DISPLAY as LABEL
-from src.models.common import BASELINE
+from src.models.common import BASELINE, validation_leader
 
 
 def table(headers, rows):
@@ -39,11 +39,11 @@ def report(reports,study,eff,fronts,root):
            "The 45,000 later test loans include 8,959 defaults. Ranking metrics use continuous predictions. PR-AUC here is average precision. "
            "Brier score is mean squared probability error and lower is better.", "",
            f"The controlled studies use seed 42 to stratify within the original train and validation pools. "
-           f"The 70,000 training loans contain {study['train_defaults']:,} defaults and the 30,000 validation loans contain {study['test_defaults']:,}. "
+           f"The 70,000 training loans contain {study['train_defaults']:,} defaults and the 30,000 validation loans contain {study['validation_defaults']:,}. "
            "Each subset preserves its source prevalence to the nearest feasible whole loan. All conditions share these same loans. "
            "The controlled transformer, feature ranking, class weights, and internal F1 thresholds use only the 70,000 training rows. "
            "Test rows are excluded from all ablations, Top-K curves, PCA sweeps, and permutation importance.",
-           "", "## Full-split leaderboard",""]
+           "", "## Test leaderboard",""]
     lines+=table(["Model","ROC-AUC","PR-AUC","F1","Brier","Precision","Recall","Threshold"],
                  [[LABEL[k],*[fn(scores[k][m]) for m in ("roc_auc","pr_auc","f1","brier_score","precision","recall","threshold")]] for k in [*ranked,BASELINE]])
     reference=scores[BASELINE]
@@ -61,7 +61,7 @@ def report(reports,study,eff,fronts,root):
               f"{LABEL[roc]} leads ROC-AUC at {scores[roc]['roc_auc']:.6f}. "
               f"Average precision emphasizes how many flagged loans actually default as recall increases, which distinguishes the leaders when defaults are only {prevalence:.2%} of loans.",
               f"Compared with {LABEL[runner_up]}, {LABEL[lead]}'s largest contribution to its net average-precision advantage "
-              f"comes from the {bands[j]:.0%}–{bands[j+1]:.0%} recall interval. Integrating the empirical precision steps over "
+              f"comes from the {bands[j]:.0%}–{bands[j+1]:.0%} recall interval. Approximating the integral from the displayed precision steps over "
               f"that interval gives a difference of {gain[j]:+.6f}, within an overall difference of {gain.sum():+.6f}.",
               f"{LABEL[brier]} has the lowest calibrated Brier score ({scores[brier]['brier_score']:.6f}, beating the constant prior {reference['brier_score']:.6f}). "
               "Post-hoc Platt scaling fitted strictly on Validation leaves ROC-AUC and PR-AUC unchanged while eliminating class-weight probability distortion.", ""]
@@ -78,7 +78,13 @@ def report(reports,study,eff,fronts,root):
                          f"{c['paired_bootstrap']['pr_auc']['p_holm']:.3f}",
                          f"{c['paired_bootstrap']['brier_score']['difference']:+.5f}"]
                         for c in sig["pairwise_comparisons"]])
-        lines += [f"**Interpretation:** `{sig['leader']}` significantly outperforms Logistic Regression, PCA+LR, Random Forest, Decision Tree, AdaBoost, and Gradient Boosting on ROC-AUC (`p_holm < 1e-6`). Differences among the top three gradient boosters (`catboost`, `lightgbm`, `xgboost`, within `0.0004–0.0007` ROC-AUC) are not statistically distinguishable on DeLong (`p_holm >= 0.53`), making post-hoc calibration and inference latency the operational tie-breakers.", ""]
+        booster_keys = {"catboost", "xgboost", "lightgbm"}
+        booster_pairs = [c for c in sig["pairwise_comparisons"] if {c["model_a"], c["model_b"]} <= booster_keys]
+        min_p = min(c["delong_roc"]["p_holm"] for c in booster_pairs)
+        lines += [f"The reference model for the comparisons was selected on validation ({LABEL[sig['leader']]}). "
+                  f"The smallest adjusted DeLong p-value among the three external boosters was {min_p:.4f}. "
+                  "The table reports paired differences on this test vintage.", ""]
+
     lines += [
               "## Feature contributions (Validation)", "",
               "Each row lists the three highest-ranked processed inputs. LR uses absolute coefficients times training standard deviation. "
@@ -87,7 +93,7 @@ def report(reports,study,eff,fronts,root):
     def top3(d):
         return sorted(d,key=d.get,reverse=True)[:3]
     lines+=table(["Model","First","Second","Third"],[[LABEL[k],*top3(v)] for k,v in study["importance"]["native"].items()])
-    lines+=["The ROC-AUC and average-precision leaders received five feature shuffles per column. Each model uses the same seeded, "
+    lines+=["The two highest-ranked models by validation average precision received five feature shuffles per column. Each model uses the same seeded, "
             "stratified 10,000 validation loans. Values below give mean loss of average precision and standard deviation across repeats. "
             "Correlated inputs can substitute for one another, which can reduce the measured loss.", ""]
     for k,v in study["importance"]["permutation"].items():
@@ -107,7 +113,7 @@ def report(reports,study,eff,fronts,root):
               f"Changes ranged from {min(changes.values()):+.6f} ({LABEL[biggest]}) to {max(changes.values()):+.6f} ({LABEL[max(changes,key=changes.get)]}). "
               "This measures the incremental value of the flag group after refitting each estimator.",
               "", "## Dimensionality reduction and feature selection","",
-              "The PCA sweep fits each variance budget on all 210,000 training rows and scores the same 45,000 test rows. "
+              "The PCA sweep fits each variance budget on all 210,000 training rows and scores the same 45,000 validation rows. "
               "Single-row latency includes PCA projection. The 100% row uses original features.", ""]
     budgets=study["pca"]["budgets"]
     lines+=table(["Variance budget","Dimensions","ROC-AUC","PR-AUC","F1","Fit (s)","Single (ms)"],
@@ -131,22 +137,19 @@ def report(reports,study,eff,fronts,root):
                  [[LABEL[k],*[fn(v[m]) for m in ("train_time_sec","single_inference_ms","batch_inference_ms_per_1k","model_size_mb")]] for k,v in eff.items()])
     lines+=table(["Cost minimized","ROC-AUC frontier","PR-AUC frontier"],
                  [[c,", ".join(LABEL[k] for k in v["roc_auc"]),", ".join(LABEL[k] for k in v["pr_auc"])] for c,v in fronts.items()])
-    candidates=[key for key in ranked if s["pr_auc"]-scores[key]["pr_auc"] <= .005]
-    k=min(candidates,key=lambda key:eff[key]["single_inference_ms"]); v=eff[k]
-    lines += [f"**Production candidate: {LABEL[k]}.** Among models within 0.005 average precision of the leader, "
-              f"it has the lowest measured single-row latency. Its average precision is {scores[k]['pr_auc']:.6f}, "
-              f"{s['pr_auc']-scores[k]['pr_auc']:.6f} below {LABEL[lead]}, with ROC-AUC {scores[k]['roc_auc']:.6f}. "
-              f"It scored a single transformed loan in {v['single_inference_ms']:.4f} ms, trained in {v['train_time_sec']:.2f} s and used {v['model_size_mb']:.3f} MB. "
-              "This choice favors low-latency ranking. A deployment using absolute default probabilities would also need calibration checked on its intended population.", "",
-              "The [analysis artifacts](../artifacts/analysis/) contain all eleven figures and their UI payloads."]
     tuning=json.loads((root/"artifacts/metrics/tuning_summary.json").read_text())
+    policy_key = validation_leader(tuning)
+    lines += [f"**Production candidate: {LABEL[policy_key]}.** It ranked first by validation average precision "
+              f"({tuning[policy_key]['val_pr_auc']:.6f}). The test leaderboard and efficiency frontiers describe "
+              "the performance of the fitted models on the later cohort. The lending policy uses the validation winner.", "",
+              "The [analysis artifacts](../artifacts/analysis/) contain all eleven figures and their UI payloads."]
     lines+=["", "## Hyperparameter Tuning & Generalization Analysis", "",
             "Each script evaluates four or five prespecified configurations against the same 45,000 validation loans. "
             "Average precision selects the winner, with validation ROC-AUC breaking ties. Random forest, AdaBoost and gradient boosting "
-            "search on a seed-42 stratified sample of 60,000 training loans. The other six search on all 210,000. "
-            "XGBoost, LightGBM and CatBoost monitor validation PR performance with 25-round patience and a 500-round ceiling. "
-            "The final full-training refit uses the selected round count. Search time and final fit time are measured separately.",
-            "", "The final estimator selects its F1 threshold on validation. Test predictions are computed only after selection. "
+            "search on a seed-42 stratified sample of 60,000 training loans. The external boosters fit candidates on the first 189,000 training rows. "
+            "XGBoost, LightGBM and CatBoost monitor PR performance on the last 21,000 training loans with 50-round patience and a 2,000-round ceiling. "
+            "The final full-training refit scales the chosen round count by 1/0.9. Search time and final fit time are measured separately.",
+            "", "The final estimator selects its F1 threshold on validation. Threshold selection uses five-fold cross-fitted validation probabilities. "
             "Baseline and tuned scores below refer to the same held-out borrowers. This is a retrospective comparison on the previously reported test cohort.", ""]
     lines+=table(["Model","Selected parameters","Trials","Search (s)","Final fit (s)"],
                  [[LABEL[k],", ".join(f"`{p}={v}`" for p,v in r["best_params"].items()),
@@ -154,7 +157,7 @@ def report(reports,study,eff,fronts,root):
     rounds={LABEL[k]:tuning[k]["best_params"][p] for k,p in
             (("xgboost","n_estimators"),("lightgbm","n_estimators"),("catboost","iterations"))}
     lines += ["The final boosting round counts were " + ", ".join(f"{k} {n}" for k,n in rounds.items()) +
-              ". A count of 500 means the validation-selected iteration reached the search ceiling.", ""]
+              ".", ""]
     lines+=table(["Model","Baseline AP","Tuned AP","Δ AP","Baseline ROC","Tuned ROC","Δ ROC","Baseline F1","Tuned F1","Δ F1"],
                  [[LABEL[k],*[fn(r[f"{s}_{m}"]) for m in ("pr_auc","roc_auc","f1") for s in ("baseline","tuned","delta")]] for k,r in tuning.items()])
     lines+=table(["Model","Train ROC","Val ROC","Test ROC","ROC gap","Train AP","Val AP","Test AP","AP gap"],

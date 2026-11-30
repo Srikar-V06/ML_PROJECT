@@ -144,7 +144,7 @@ def feature_figures(study,out):
                     marker=".",label=SHORT[i],color=COLORS[k])
         ax.set(xticks=range(5),xticklabels=["10","20","35","50","All"],xlabel="Ranked processed features",
                ylabel="ROC-AUC" if metric=="roc_auc" else "Average precision",title="Matched 100k Validation benchmark")
-        floor=.5 if metric=="roc_auc" else study["test_defaults"]/study["test_rows"]
+        floor=.5 if metric=="roc_auc" else study["validation_defaults"]/study["validation_rows"]
         ax.axhline(floor,color=COLORS[BASELINE],ls="--",lw=1,label="Reference floor")
     axes[1,1].legend(fontsize=7,ncol=3,frameon=False)
     publish(fig,out,"07_dim_reduction_and_feature_selection","Dimensionality reduction and feature selection")

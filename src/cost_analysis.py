@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.common import ALL_KEYS, BASELINE, DATA, METRICS, PREDS
+from src.models.common import ALL_KEYS, DATA, METRICS, PREDS, BASELINE, validation_leader
+
+from src.preprocessing import cohort_file
 
 FUNDING_COST_RATE = 0.04
 COST_RATIOS = (2.0, 5.0, 8.0, 10.0, 12.0, 15.0, 20.0)
@@ -31,36 +33,30 @@ def empirical_min_cost_threshold(y_val: np.ndarray, p_val: np.ndarray, ratio: fl
 
 
 def estimate_train_economics() -> dict:
-    sample_pq = ROOT / "data/processed/p1p2_300k/sample.parquet"
-    audit_pq = ROOT / "data/processed/p1p2_300k/audit.parquet"
+    sample_pq = cohort_file("sample.parquet")
+    audit_pq = sample_pq.with_name("audit.parquet")
     id_train = np.load(DATA / "id_train.npy")
-    if sample_pq.is_file() and audit_pq.is_file():
-        s = pd.read_parquet(sample_pq, columns=["id", "target", "loan_amnt"]).set_index("id")
-        a = pd.read_parquet(
-            audit_pq, columns=["id", "funded_amnt", "total_rec_prncp", "recoveries", "total_rec_int"]
-        ).set_index("id")
-        df = s.loc[id_train].join(a, how="inner")
-        funded = df["funded_amnt"].replace(0, np.nan)
-        defaulters = df[df["target"] == 1]
-        paid = df[df["target"] == 0]
-        lgd = float(
-            ((defaulters["funded_amnt"] - defaulters["total_rec_prncp"] - defaulters["recoveries"]) / funded.loc[defaulters.index])
-            .clip(0.0, 1.0)
-            .mean()
-        )
-        gross_margin = float((paid["total_rec_int"] / funded.loc[paid.index]).clip(0.0, 2.0).mean())
-        net_margin = max(0.01, gross_margin - FUNDING_COST_RATE)
-        avg_loan = float(df["loan_amnt"].mean())
-        source = "data/processed/p1p2_300k/{sample,audit}.parquet (Train rows)"
-    else:
-        lgd = 0.5580
-        gross_margin = 0.1933
-        net_margin = 0.1533
-        avg_loan = 14307.77
-        source = "literature fallback"
+    s = pd.read_parquet(sample_pq, columns=["id", "target", "loan_amnt"]).set_index("id")
+    a = pd.read_parquet(
+        audit_pq, columns=["id", "funded_amnt", "total_rec_prncp", "recoveries", "total_rec_int"]
+    ).set_index("id")
+    df = s.loc[id_train].join(a, how="left", validate="one_to_one")
+    if df["funded_amnt"].isna().any():
+        raise ValueError("Missing funding records for training IDs")
+    funded = df["funded_amnt"].replace(0, np.nan)
+    defaulters = df[df["target"] == 1]
+    paid = df[df["target"] == 0]
+    lgd = float(
+        ((defaulters["funded_amnt"] - defaulters["total_rec_prncp"] - defaulters["recoveries"]) / funded.loc[defaulters.index])
+        .clip(0.0, 1.0)
+        .mean()
+    )
+    gross_margin = float((paid["total_rec_int"] / funded.loc[paid.index]).clip(0.0, 2.0).mean())
+    net_margin = max(0.01, gross_margin - FUNDING_COST_RATE)
+    avg_loan = float(df["loan_amnt"].mean())
     r_data = lgd / net_margin
     return {
-        "source": source,
+        "source": f"{sample_pq.parent.relative_to(ROOT).as_posix()}/{{sample,audit}}.parquet (Train rows)",
         "train_rows": int(len(id_train)),
         "lgd_mean": lgd,
         "gross_margin_mean": gross_margin,
@@ -116,32 +112,28 @@ def run() -> dict:
     r_data = econ["cost_ratio_data"]
 
     yv = np.load(DATA / "y_val.npy")
+    tuning = json.loads((METRICS / "tuning_summary.json").read_text())
+    leader = validation_leader(tuning)
+    p_val_lead = np.load(PREDS / f"{leader}_val_cal.npy")
+    q80 = float(np.quantile(p_val_lead, 0.80))
+    t_f1 = json.loads((METRICS / f"{leader}.json").read_text())["metrics"]["tuned"]["threshold"]
+    ratios = sorted({*COST_RATIOS, round(r_data, 2)})
+    swept = {r: empirical_min_cost_threshold(yv, p_val_lead, r) for r in {*ratios, r_data}}
+
     yt = np.load(DATA / "y_test.npy")
     id_test = np.load(DATA / "id_test.npy")
-
-    sample_pq = ROOT / "data/processed/p1p2_300k/sample.parquet"
-    if sample_pq.is_file():
-        test_meta = pd.read_parquet(sample_pq, columns=["id", "loan_amnt", "grade"]).set_index("id").loc[id_test]
-        loan_amnt = test_meta["loan_amnt"].to_numpy(dtype=float)
-        grades_abc = test_meta["grade"].isin(["A", "B", "C"]).to_numpy(dtype=bool)
-    else:
-        loan_amnt = np.full(len(yt), econ["avg_loan_amnt"], dtype=float)
-        grades_abc = np.ones(len(yt), dtype=bool)
-
-    mc = json.loads((METRICS / "model_comparison.json").read_text(encoding="utf-8"))
-    ml_rows = [r for r in mc if not r.get("is_baseline", False)]
-    leader = max(ml_rows, key=lambda r: r["tuned_pr_auc"])["model_key"]
-
-    p_val_lead = np.load(PREDS / f"{leader}_val_cal.npy")
+    sample_pq = cohort_file("sample.parquet")
+    test_meta = pd.read_parquet(sample_pq, columns=["id", "loan_amnt", "grade"]).set_index("id").loc[id_test]
+    loan_amnt = test_meta["loan_amnt"].to_numpy(dtype=float)
+    grades_abc = test_meta["grade"].isin(["A", "B", "C"]).to_numpy(dtype=bool)
     p_test_lead = np.load(PREDS / f"{leader}_test_cal.npy")
     p_test_raw = np.load(PREDS / f"{leader}_test_raw.npy")
 
     # Sensitivity across R in [2, R_data, 5, 8, 10, 12, 15, 20]
-    ratios = sorted({*COST_RATIOS, round(r_data, 2)})
     sensitivity = []
     for R in ratios:
         t_bayes = 1.0 / (1.0 + R)
-        t_val_sweep = empirical_min_cost_threshold(yv, p_val_lead, R)
+        t_val_sweep = swept[R]
         sensitivity.append(
             {
                 "cost_ratio": float(R),
@@ -157,12 +149,9 @@ def run() -> dict:
 
     # Test policy comparison
     t_bayes_data = econ["bayes_threshold_data"]
-    t_sweep_data = empirical_min_cost_threshold(yv, p_val_lead, r_data)
+    t_sweep_data = swept[r_data]
     t_bayes_10 = 1.0 / 11.0
-    t_sweep_10 = empirical_min_cost_threshold(yv, p_val_lead, 10.0)
-    t_f1 = next(r["tuned_threshold"] for r in ml_rows if r["model_key"] == leader)
-    q80 = float(np.quantile(p_test_lead, 0.80))
-
+    t_sweep_10 = swept[10.0]
     # Per-loan expected dollar rule: approve iff (1 - p) * margin * loan_amnt > p * lgd * loan_amnt
     approve_dollar_rule = ((1.0 - p_test_lead) * margin * loan_amnt) > (p_test_lead * lgd * loan_amnt)
 
@@ -176,7 +165,7 @@ def run() -> dict:
         _policy_row(f"{leader} @ Val-swept R={r_data:.2f} ({t_sweep_data:.3f})", p_test_lead < t_sweep_data, yt, loan_amnt, lgd, margin, r_data),
         _policy_row(f"{leader} @ Bayes R=10 ({t_bayes_10:.3f})", p_test_lead < t_bayes_10, yt, loan_amnt, lgd, margin, r_data),
         _policy_row(f"{leader} @ Val-swept R=10 ({t_sweep_10:.3f})", p_test_lead < t_sweep_10, yt, loan_amnt, lgd, margin, r_data),
-        _policy_row(f"{leader} @ Fixed 80% approval", p_test_lead <= q80, yt, loan_amnt, lgd, margin, r_data),
+        _policy_row(f"{leader} @ validation 80th-percentile cutoff", p_test_lead <= q80, yt, loan_amnt, lgd, margin, r_data),
     ]
 
     # Summary cost comparison across all models at R=10 Bayes vs R=10 raw
@@ -198,6 +187,9 @@ def run() -> dict:
 
     out = {
         "leader_model": leader,
+        "selection_split": "validation",
+        "leader_validation_ap": tuning[leader]["val_pr_auc"],
+        "validation_80pct_cutoff": q80,
         "train_economics": econ,
         "test_rows": int(len(yt)),
         "test_default_rate": float(yt.mean()),

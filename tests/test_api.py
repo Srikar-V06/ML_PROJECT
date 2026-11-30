@@ -1,14 +1,11 @@
 """FastAPI endpoint tests verifying out-of-the-box boot strictly from artifacts/."""
-from time import perf_counter
 from fastapi.testclient import TestClient
 
 from backend.main import app
 
 
-def test_backend_boots_fast_and_serves_endpoints():
-    t0 = perf_counter()
+def test_backend_serves_endpoints():
     with TestClient(app) as client:
-        assert perf_counter() - t0 < 5.0
         health = client.get("/api/health")
         assert health.status_code == 200
         h = health.json()

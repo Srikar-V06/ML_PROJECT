@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.models.common import ALL_KEYS, BASELINE, DATA, METRICS, PREDS
+from src.models.common import ALL_KEYS, BASELINE, DATA, METRICS, PREDS, validation_leader
 
 NAMES = ("roc_auc", "pr_auc", "brier_score")
 N_BOOTSTRAP = 1000
@@ -103,6 +103,8 @@ def holm_adjust(p_values) -> np.ndarray:
 
 
 def compute_all_tests(n_bootstrap: int = N_BOOTSTRAP, seed: int = SEED) -> dict:
+    tuning = json.loads((METRICS / "tuning_summary.json").read_text())
+    leader = validation_leader(tuning)
     yt = np.load(DATA / "y_test.npy")
     unit = np.ones(len(yt), dtype=int)
     weights = bootstrap_indices(yt, n_bootstrap=n_bootstrap, seed=seed)
@@ -125,7 +127,6 @@ def compute_all_tests(n_bootstrap: int = N_BOOTSTRAP, seed: int = SEED) -> dict:
         }
 
     ml_keys = [k for k in ALL_KEYS if k != BASELINE]
-    leader = max(ml_keys, key=lambda k: ci_table[k]["pr_auc"]["estimate"])
 
     pairs = [(leader, other) for other in ALL_KEYS if other != leader]
     extra_pairs = [("catboost", "lightgbm"), ("catboost", "xgboost"), ("xgboost", "lightgbm"), ("random_forest", "logistic_regression"), ("decision_tree", "dummy_baseline")]
@@ -178,6 +179,7 @@ def compute_all_tests(n_bootstrap: int = N_BOOTSTRAP, seed: int = SEED) -> dict:
         "seed": seed,
         "test_rows": int(len(yt)),
         "leader": leader,
+        "selection_split": "validation",
         "model_cis": ci_table,
         "pairwise_comparisons": comparisons,
         "calibration_brier_reduction": cal_brier_checks,

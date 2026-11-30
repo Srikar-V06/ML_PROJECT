@@ -5,6 +5,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from src.calibration import PlattCalibrator, ece
+from src.models.common import KEYS, validation_leader
 from src.stats_tests import Ranked, bootstrap_indices, delong_test, holm_adjust
 
 
@@ -39,3 +40,12 @@ def test_delong_bootstrap_and_committed_artifacts():
     sig = json.loads(Path("artifacts/metrics/significance_tests.json").read_text(encoding="utf-8"))
     assert sig["n_bootstrap"] == 1000
     assert sig["model_cis"]["catboost"]["brier_score"]["estimate"] < sig["model_cis"]["dummy_baseline"]["brier_score"]["estimate"]
+
+def test_policy_model_selection_uses_validation_only():
+    scores = {k: {"val_pr_auc": 0.4, "val_roc_auc": 0.7, "test_pr_auc": 1.0} for k in KEYS}
+    scores["decision_tree"].update(val_pr_auc=0.5, test_pr_auc=0.1)
+    assert validation_leader(scores) == "decision_tree"
+    scores["catboost"].update(val_pr_auc=0.5, val_roc_auc=0.71)
+    assert validation_leader(scores) == "catboost"
+    scores["decision_tree"]["val_roc_auc"] = 0.71
+    assert validation_leader(scores) == "catboost"

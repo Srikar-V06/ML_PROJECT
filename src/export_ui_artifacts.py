@@ -15,6 +15,8 @@ if str(ROOT) not in sys.path:
 
 from src.models.common import DATA, MODELS, PREDS
 
+from src.preprocessing import cohort_file
+
 PRESET_NAMES = (
     "Low-Risk Prime Applicant",
     "Moderate-Risk Applicant",
@@ -28,7 +30,7 @@ def export_presets() -> list[dict]:
     schema = json.loads((ROOT / "artifacts/schema.json").read_text(encoding="utf-8"))
     fields = schema["fields"]
 
-    parquet = ROOT / "data/processed/p1p2_300k/sample.parquet"
+    parquet = cohort_file("sample.parquet")
     if not parquet.is_file():
         raise FileNotFoundError(parquet)
     raw = pd.read_parquet(parquet).set_index("id")

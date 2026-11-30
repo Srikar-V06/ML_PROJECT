@@ -3,8 +3,7 @@
  "eval_split": "val",
  "train_rows": 70000,
  "train_defaults": 12382,
- "test_rows": 30000,
- "test_defaults": 6059,
+ "validation_defaults": 6059,
  "validation_rows": 30000,
  "groups": {
   "raw": {

@@ -9,7 +9,7 @@ The primary models use 210,000 chronological training loans. F1 thresholds maxim
 
 The controlled studies use seed 42 to stratify within the original train and validation pools. The 70,000 training loans contain 12,382 defaults and the 30,000 validation loans contain 6,059. Each subset preserves its source prevalence to the nearest feasible whole loan. All conditions share these same loans. The controlled transformer, feature ranking, class weights, and internal F1 thresholds use only the 70,000 training rows. Test rows are excluded from all ablations, Top-K curves, PCA sweeps, and permutation importance.
 
-## Full-split leaderboard
+## Test leaderboard
 
 | Model | ROC-AUC | PR-AUC | F1 | Brier | Precision | Recall | Threshold |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ The prior is the training default fraction. At threshold 0.5 it predicts fully p
 | Decision tree | 0.224594 | 0.190291 | 1.955812 | 0.442893 | 0.017761 |
 
 CatBoost leads average precision at 0.428703, or 2.15 times the no-skill baseline of 0.199089. Its validation-selected threshold gives precision 0.3797 at recall 0.5723. CatBoost leads ROC-AUC at 0.743998. Average precision emphasizes how many flagged loans actually default as recall increases, which distinguishes the leaders when defaults are only 19.91% of loans.
-Compared with XGBoost, CatBoost's largest contribution to its net average-precision advantage comes from the 25%–50% recall interval. Integrating the empirical precision steps over that interval gives a difference of +0.000440, within an overall difference of +0.000933.
+Compared with XGBoost, CatBoost's largest contribution to its net average-precision advantage comes from the 25%–50% recall interval. Approximating the integral from the displayed precision steps over that interval gives a difference of +0.000440, within an overall difference of +0.000933.
 CatBoost has the lowest calibrated Brier score (0.138608, beating the constant prior 0.159946). Post-hoc Platt scaling fitted strictly on Validation leaves ROC-AUC and PR-AUC unchanged while eliminating class-weight probability distortion.
 
 ## Statistical Significance & 95% Bootstrap Confidence Intervals
@@ -63,7 +63,7 @@ Computed via exact paired DeLong ROC-AUC tests and `1,000`-resample paired boots
 | Random forest vs Logistic regression | +0.00006 [-0.00201, +0.00214] | 1.00e+00 | -0.00253 [-0.00702, +0.00219] | 0.336 | +0.00008 |
 | Decision tree vs Baseline (Majority / Prior) | +0.22459 [+0.21882, +0.23037] | 0.00e+00 | +0.19029 [+0.18239, +0.19895] | 0.012 | -0.01776 |
 
-**Interpretation:** `catboost` significantly outperforms Logistic Regression, PCA+LR, Random Forest, Decision Tree, AdaBoost, and Gradient Boosting on ROC-AUC (`p_holm < 1e-6`). Differences among the top three gradient boosters (`catboost`, `lightgbm`, `xgboost`, within `0.0004–0.0007` ROC-AUC) are not statistically distinguishable on DeLong (`p_holm >= 0.53`), making post-hoc calibration and inference latency the operational tie-breakers.
+The reference model for the comparisons was selected on validation (CatBoost). The smallest adjusted DeLong p-value among the three external boosters was 0.5296. The table reports paired differences on this test vintage.
 
 ## Feature contributions (Validation)
 
@@ -81,7 +81,7 @@ Each row lists the three highest-ranked processed inputs. LR uses absolute coeff
 | LightGBM | annual_inc | dti | int_rate |
 | CatBoost | int_rate | term | sub_grade_frequency |
 
-The ROC-AUC and average-precision leaders received five feature shuffles per column. Each model uses the same seeded, stratified 10,000 validation loans. Values below give mean loss of average precision and standard deviation across repeats. Correlated inputs can substitute for one another, which can reduce the measured loss.
+The two highest-ranked models by validation average precision received five feature shuffles per column. Each model uses the same seeded, stratified 10,000 validation loans. Values below give mean loss of average precision and standard deviation across repeats. Correlated inputs can substitute for one another, which can reduce the measured loss.
 
 - **CatBoost**. term (0.06408 ± 0.00358), int_rate (0.06313 ± 0.00446), sub_grade_frequency (0.01819 ± 0.00597).
 - **LightGBM**. term (0.05970 ± 0.00338), int_rate (0.05961 ± 0.00369), sub_grade_frequency (0.01940 ± 0.00477).
@@ -106,7 +106,7 @@ Removing explicit missingness flags lowered average precision for 4 of nine mode
 
 ## Dimensionality reduction and feature selection
 
-The PCA sweep fits each variance budget on all 210,000 training rows and scores the same 45,000 test rows. Single-row latency includes PCA projection. The 100% row uses original features.
+The PCA sweep fits each variance budget on all 210,000 training rows and scores the same 45,000 validation rows. Single-row latency includes PCA projection. The 100% row uses original features.
 
 | Variance budget | Dimensions | ROC-AUC | PR-AUC | F1 | Fit (s) | Single (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -164,15 +164,15 @@ Full-split timings are wall-clock measurements on this machine. Single-row laten
 | single_inference_ms | Logistic regression, Decision tree, LightGBM, CatBoost | Logistic regression, Decision tree, XGBoost, LightGBM, CatBoost |
 | model_size_mb | Logistic regression, Gradient boosting, XGBoost, LightGBM, CatBoost | Logistic regression, Gradient boosting, XGBoost, CatBoost |
 
-**Production candidate: LightGBM.** Among models within 0.005 average precision of the leader, it has the lowest measured single-row latency. Its average precision is 0.425919, 0.002785 below CatBoost, with ROC-AUC 0.743629. It scored a single transformed loan in 0.0456 ms, trained in 6.67 s and used 0.730 MB. This choice favors low-latency ranking. A deployment using absolute default probabilities would also need calibration checked on its intended population.
+**Production candidate: CatBoost.** It ranked first by validation average precision (0.440306). The test leaderboard and efficiency frontiers describe the performance of the fitted models on the later cohort. The lending policy uses the validation winner.
 
 The [analysis artifacts](../artifacts/analysis/) contain all eleven figures and their UI payloads.
 
 ## Hyperparameter Tuning & Generalization Analysis
 
-Each script evaluates four or five prespecified configurations against the same 45,000 validation loans. Average precision selects the winner, with validation ROC-AUC breaking ties. Random forest, AdaBoost and gradient boosting search on a seed-42 stratified sample of 60,000 training loans. The other six search on all 210,000. XGBoost, LightGBM and CatBoost monitor validation PR performance with 25-round patience and a 500-round ceiling. The final full-training refit uses the selected round count. Search time and final fit time are measured separately.
+Each script evaluates four or five prespecified configurations against the same 45,000 validation loans. Average precision selects the winner, with validation ROC-AUC breaking ties. Random forest, AdaBoost and gradient boosting search on a seed-42 stratified sample of 60,000 training loans. The external boosters fit candidates on the first 189,000 training rows. XGBoost, LightGBM and CatBoost monitor PR performance on the last 21,000 training loans with 50-round patience and a 2,000-round ceiling. The final full-training refit scales the chosen round count by 1/0.9. Search time and final fit time are measured separately.
 
-The final estimator selects its F1 threshold on validation. Test predictions are computed only after selection. Baseline and tuned scores below refer to the same held-out borrowers. This is a retrospective comparison on the previously reported test cohort.
+The final estimator selects its F1 threshold on validation. Threshold selection uses five-fold cross-fitted validation probabilities. Baseline and tuned scores below refer to the same held-out borrowers. This is a retrospective comparison on the previously reported test cohort.
 
 | Model | Selected parameters | Trials | Search (s) | Final fit (s) |
 | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@ The final estimator selects its F1 threshold on validation. Test predictions are
 | LightGBM | `num_leaves=31`, `learning_rate=0.03`, `min_child_samples=100`, `subsample=0.8`, `colsample_bytree=0.9`, `n_estimators=454` | 4 | 22.277754 | 6.674894 |
 | CatBoost | `depth=8`, `learning_rate=0.03`, `l2_leaf_reg=15`, `iterations=584` | 4 | 29.709451 | 16.951790 |
 
-The final boosting round counts were XGBoost 529, LightGBM 454, CatBoost 584. A count of 500 means the validation-selected iteration reached the search ceiling.
+The final boosting round counts were XGBoost 529, LightGBM 454, CatBoost 584.
 
 | Model | Baseline AP | Tuned AP | Δ AP | Baseline ROC | Tuned ROC | Δ ROC | Baseline F1 | Tuned F1 | Δ F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -230,5 +230,5 @@ Using Train economics (`LGD=55.80%`, `net_margin=15.33%`, implied cost ratio `R=
 | catboost @ Val-swept R=3.64 (0.230) | 68.7% | 11.96% | 1018.0 | $28,722,981 | $638.29 |
 | catboost @ Bayes R=10 (0.091) | 28.7% | 5.69% | 693.6 | $20,734,601 | $460.77 |
 | catboost @ Val-swept R=10 (0.080) | 24.6% | 5.09% | 692.7 | $18,704,032 | $415.65 |
-| catboost @ Fixed 80% approval | 80.0% | 13.99% | 1231.7 | $26,112,687 | $580.28 |
+| catboost @ validation 80th-percentile cutoff | 82.5% | 14.48% | 1290.4 | $25,040,509 | $556.46 |
 

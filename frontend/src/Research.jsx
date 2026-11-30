@@ -281,7 +281,7 @@ export function Features({ a }) {
         }
       >
         <p>
-          Change from the matched full-feature baseline on 30,000 test loans.
+          Change from the matched full-feature baseline on 30,000 validation loans.
         </p>
         <Bars
           height={340}
@@ -313,7 +313,7 @@ export function Features({ a }) {
           />
           <Lines
             xLabel="Variance budget (%)"
-            yLabel="Test score"
+            yLabel="Validation score"
             series={["roc_auc", "pr_auc"].map((m, i) => ({
               id: measures[m],
               color: i ? "#bd7243" : "#166d79",
@@ -444,7 +444,7 @@ export function Efficiency({ a }) {
           />
         </Panel>
       </div>
-      <Panel title="Production trade-off">
+      <Panel title="Validation-selected policy model">
         <p>{a.insights.at(-1)}</p>
       </Panel>
     </>

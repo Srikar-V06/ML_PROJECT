@@ -22,6 +22,16 @@ def save_json(path, obj):
     path.write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
+def cohort_file(name):
+    processed = DATA / "p1p2_300k" / name
+    if processed.is_file():
+        return processed
+    matches = list((ROOT / "data/raw").rglob(name))
+    if len(matches) != 1:
+        raise FileNotFoundError(f"Expected one {name} under data/raw or data/processed/p1p2_300k")
+    return matches[0]
+
+
 def _load_source():
     csvs = list((ROOT / "data/raw").rglob("sample_with_member_id.csv")) if (ROOT / "data/raw").exists() else []
     text_fields = {
@@ -48,6 +58,9 @@ def _load_source():
     with parquet.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     frame = pd.read_parquet(parquet)
+    expected = set(json.loads((ROOT / "artifacts/schema.json").read_text())["fields"]) | {"id", "issue_d", "target"}
+    if set(frame.columns) != expected:
+        raise ValueError("Parquet columns differ from the reviewed origination schema")
     members = pd.read_parquet(audit_pq, columns=["id", "member_id"])
     frame = frame.merge(members, on="id", how="inner", validate="one_to_one")
     for col in frame.columns:

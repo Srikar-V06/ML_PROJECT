@@ -56,6 +56,11 @@ ALL_KEYS = (BASELINE, *KEYS)
 MAX_CURVE_POINTS = 200
 
 
+def validation_leader(tuning):
+    """Choose by validation average precision, then validation ROC-AUC and model key."""
+    return min(KEYS, key=lambda k: (-tuning[k]["val_pr_auc"], -tuning[k]["val_roc_auc"], k))
+
+
 def _downsample_curve(x: np.ndarray, y: np.ndarray, t: np.ndarray | None = None, limit: int = MAX_CURVE_POINTS):
     n = len(x)
     if n <= limit:

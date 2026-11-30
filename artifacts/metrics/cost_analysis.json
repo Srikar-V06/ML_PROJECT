@@ -1,7 +1,10 @@
 {
   "leader_model": "catboost",
+  "selection_split": "validation",
+  "leader_validation_ap": 0.44030644695413046,
+  "validation_80pct_cutoff": 0.3205451663426524,
   "train_economics": {
-    "source": "data/processed/p1p2_300k/{sample,audit}.parquet (Train rows)",
+    "source": "data/raw/data/processed/p1p2_300k/{sample,audit}.parquet (Train rows)",
     "train_rows": 210000,
     "lgd_mean": 0.5580188410217807,
     "gross_margin_mean": 0.19330729265472726,
@@ -241,20 +244,20 @@
       "roi_pct": 11.808691592301237
     },
     {
-      "policy": "catboost @ Fixed 80% approval",
-      "approval_rate": 0.8,
-      "approved_n": 36000,
-      "default_rate_approved": 0.1398611111111111,
-      "TP_declined_defaulter": 3924,
-      "FP_declined_good": 5076,
-      "FN_approved_defaulter": 5035,
-      "TN_approved_good": 30965,
-      "unit_cost_per_1k_R10": 1231.6888888888889,
-      "unit_cost_per_1k_Rdata": 520.0611747283851,
-      "net_profit_total_usd": 26112686.754078735,
-      "net_profit_per_applicant_usd": 580.2819278684163,
-      "capital_deployed_usd": 493031075.0,
-      "roi_pct": 5.296357182775697
+      "policy": "catboost @ validation 80th-percentile cutoff",
+      "approval_rate": 0.8253777777777778,
+      "approved_n": 37142,
+      "default_rate_approved": 0.14482257282860372,
+      "TP_declined_defaulter": 3580,
+      "FP_declined_good": 4278,
+      "FN_approved_defaulter": 5379,
+      "TN_approved_good": 31763,
+      "unit_cost_per_1k_R10": 1290.4,
+      "unit_cost_per_1k_Rdata": 530.1526366495831,
+      "net_profit_total_usd": 25040509.467105754,
+      "net_profit_per_applicant_usd": 556.4557659356834,
+      "capital_deployed_usd": 510502425.0,
+      "roi_pct": 4.905071600219285
     }
   ],
   "model_costs_r10_and_rdata": [
